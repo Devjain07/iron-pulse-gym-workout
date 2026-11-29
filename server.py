@@ -54,6 +54,38 @@ MAX_STRIKES = 5
 MAX_GET_PER_MIN = 240
 MAX_POST_PER_MIN = 45
 
+SERVER_START_MONOTONIC = time.monotonic()
+SERVER_STARTED_AT = datetime.now(timezone.utc).isoformat()
+TELEMETRY_LOCK = threading.Lock()
+TOTAL_REQUESTS = 0
+API_REQUESTS = 0
+WAF_BLOCKED_COUNT = 0
+RATE_LIMITED_COUNT = 0
+RECENT_EVENTS: deque[dict] = deque(maxlen=30)
+
+
+def record_telemetry(kind: str, ip: str, detail: str, is_api: bool = False) -> None:
+    global TOTAL_REQUESTS, API_REQUESTS, WAF_BLOCKED_COUNT, RATE_LIMITED_COUNT
+    with TELEMETRY_LOCK:
+        if kind == "request":
+            TOTAL_REQUESTS += 1
+            if is_api:
+                API_REQUESTS += 1
+            return
+        if kind in {"waf_block", "auto_ban", "host_block"}:
+            WAF_BLOCKED_COUNT += 1
+        elif kind == "rate_limit":
+            RATE_LIMITED_COUNT += 1
+        masked_ip = ip if ip in {"127.0.0.1", "::1"} else f"{ip[:24]}"
+        RECENT_EVENTS.appendleft(
+            {
+                "time": datetime.now(timezone.utc).isoformat(),
+                "kind": kind,
+                "ip": masked_ip,
+                "detail": detail[:120],
+            }
+        )
+
 BLOCKED_FILES = {
     "server.py",
     "gym-records.json",
@@ -68,7 +100,7 @@ BLOCKED_FILES = {
 FORBIDDEN_KEYS = {"__proto__", "constructor", "prototype"}
 
 SUSPICIOUS_PATTERNS = re.compile(
-    r"(\.\.|%2e%2e|\\|\x00|<script|javascript:|onerror=|onload=|union\s+select|wp-login|wp-admin|phpmyadmin|\.env|\.git|\.php$|\.asp$|\.cgi$|\.tmp$)",
+    r"(\.\.|%2e%2e|\\|\x00|%00|<script|<iframe|<svg|javascript:|onerror=|onload=|document\.cookie|union\s+select|benchmark\(|/etc/passwd|wp-login|wp-admin|phpmyadmin|\.env|\.git|\.php$|\.asp$|\.cgi$|\.tmp$)",
     re.IGNORECASE,
 )
 
@@ -91,11 +123,11 @@ mimetypes.add_type("application/json", ".json")
 FAVICON_SVG = (
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
     b'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    b'<stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#8b5cf6"/>'
+    b'<stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/>'
     b'</linearGradient></defs>'
-    b'<rect width="64" height="64" rx="16" fill="#03060f"/>'
-    b'<rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="url(#g)" stroke-width="3"/>'
-    b'<path d="M10 34h10l6-16 10 30 8-20 4 6h6" fill="none" stroke="#00f0ff" stroke-width="4.5" '
+    b'<rect width="64" height="64" rx="14" fill="#040812"/>'
+    b'<path d="M32 8L53 14v18c0 13-9 21-21 26C20 53 11 45 11 32V14z" fill="#091021" stroke="url(#g)" stroke-width="3"/>'
+    b'<path d="M16 32h7l4-10 5 18 5-12 3 4h8" fill="none" stroke="#00f5d4" stroke-width="4" '
     b'stroke-linecap="round" stroke-linejoin="round"/></svg>'
 )
 
@@ -283,7 +315,7 @@ def build_csv_export(state_obj: dict | None) -> bytes:
 
 
 class GymSyncHandler(SimpleHTTPRequestHandler):
-    server_version = "IronPulseWAF/3.0"
+    server_version = "IronPulseWAF/4.0"
     sys_version = ""
 
     def __init__(self, *args, **kwargs):
@@ -298,6 +330,8 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Permitted-Cross-Domain-Policies", "none")
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         if self.headers.get("X-Forwarded-Proto") == "https" or os.environ.get("SSL_CERT"):
             self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         if self.path.startswith("/api/"):
@@ -322,6 +356,7 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
             q.append(now)
             if len(q) >= MAX_STRIKES:
                 BANNED_IPS[ip] = now + BAN_DURATION_SEC
+                record_telemetry("auto_ban", ip, f"IP auto-banned ({reason})")
                 print(f"[WAF AUTO-BAN] Temporarily banned {ip} for {int(BAN_DURATION_SEC)}s ({reason})")
 
     def _is_banned(self, ip: str) -> bool:
@@ -351,17 +386,23 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
 
     def _waf_allows(self, method: str) -> bool:
         ip = self._client_ip()
+        is_api = self.path.startswith("/api/")
+        record_telemetry("request", ip, f"{method} {self.path}", is_api=is_api)
+
         if self._is_banned(ip):
-            self._send_json(HTTPStatus.FORBIDDEN, {"error": "IP temporarily banned by IronPulse WAF"})
+            record_telemetry("waf_block", ip, f"banned IP blocked ({method} {self.path})")
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "IP temporarily banned by Iron Pulse Firewall (WAF)"})
             return False
 
         if ALLOWED_HOSTS:
             host_hdr = (self.headers.get("Host") or "").split(":")[0].strip().lower()
             if host_hdr and host_hdr not in ALLOWED_HOSTS:
+                record_telemetry("host_block", ip, f"untrusted host: {host_hdr}")
                 self._send_json(HTTPStatus.FORBIDDEN, {"error": "Untrusted Host header"})
                 return False
 
         if not self._check_rate_limit(method):
+            record_telemetry("rate_limit", ip, f"rate limit hit on {method} {self.path}")
             self._send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Rate limit exceeded. Slow down."})
             return False
 
@@ -371,13 +412,15 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
 
         if SUSPICIOUS_PATTERNS.search(raw_decoded):
             self._record_strike(ip, f"suspicious pattern: {self.path}")
+            record_telemetry("waf_block", ip, f"signature blocked: {self.path}")
             print(f"[WAF BLOCKED] Suspicious pattern from {ip}: {self.path}")
-            self._send_json(HTTPStatus.FORBIDDEN, {"error": "Blocked by IronPulse WAF"})
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "Blocked by Iron Pulse Firewall (WAF)"})
             return False
 
         # Block hidden files & directories except standard /.well-known/ paths (e.g. assetlinks & DevTools)
         if rel_path.startswith(".") and not rel_path.startswith(".well-known/"):
             self._record_strike(ip, f"hidden path: {rel_path}")
+            record_telemetry("waf_block", ip, f"hidden path blocked: {rel_path}")
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Access denied"})
             return False
 
@@ -390,6 +433,7 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
             or lower_rel.endswith(".pyc")
         ):
             self._record_strike(ip, f"protected file: {rel_path}")
+            record_telemetry("waf_block", ip, f"protected file blocked: {rel_path}")
             print(f"[WAF BLOCKED] Protected file access attempt from {ip}: {rel_path}")
             self._send_json(HTTPStatus.FORBIDDEN, {"error": "Protected resource"})
             return False
@@ -511,9 +555,12 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
                 HTTPStatus.OK,
                 {
                     "ok": True,
+                    "appName": "Iron Pulse Gym Workout",
+                    "serverEngine": self.server_version,
                     "lanUrl": f"http://{get_lan_ip()}:{port}",
                     "version": store["version"],
                     "backupCount": backups,
+                    "uptimeSec": int(time.monotonic() - SERVER_START_MONOTONIC),
                     "security": {
                         "waf": True,
                         "csp": True,
@@ -525,7 +572,50 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
             )
             return
 
-        if route in {"/api/state", "/api/analytics", "/api/backups", "/api/export/csv"} and not self._check_pin():
+        if route in {"/api/state", "/api/analytics", "/api/backups", "/api/export/csv", "/api/monitor"} and not self._check_pin():
+            return
+
+        if route == "/api/monitor":
+            port = self.server.server_address[1]
+            store = read_store()
+            backups = len(list(BACKUP_DIR.glob("snapshot-*.json"))) if BACKUP_DIR.exists() else 0
+            now = time.monotonic()
+            with RATE_LOCK:
+                active_bans = sum(1 for exp in BANNED_IPS.values() if now < exp)
+            with TELEMETRY_LOCK:
+                total_reqs = TOTAL_REQUESTS
+                api_reqs = API_REQUESTS
+                blocked = WAF_BLOCKED_COUNT
+                rate_limited = RATE_LIMITED_COUNT
+                events = list(RECENT_EVENTS)
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "ok": True,
+                    "appName": "Iron Pulse Gym Workout",
+                    "serverEngine": self.server_version,
+                    "startedAt": SERVER_STARTED_AT,
+                    "uptimeSec": int(now - SERVER_START_MONOTONIC),
+                    "lanUrl": f"http://{get_lan_ip()}:{port}",
+                    "version": store["version"],
+                    "updatedAt": store.get("updatedAt"),
+                    "backupCount": backups,
+                    "totalRequests": total_reqs,
+                    "apiRequests": api_reqs,
+                    "wafBlockedCount": blocked,
+                    "rateLimitedCount": rate_limited,
+                    "activeBannedIps": active_bans,
+                    "security": {
+                        "waf": True,
+                        "csp": True,
+                        "rateLimit": True,
+                        "pinProtected": bool(ACCESS_PIN),
+                        "tls": bool(os.environ.get("SSL_CERT") or self.headers.get("X-Forwarded-Proto") == "https"),
+                    },
+                    "analytics": compute_server_analytics(store.get("state")),
+                    "recentEvents": events,
+                },
+            )
             return
 
         if route == "/api/state":
@@ -558,7 +648,7 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
             csv_bytes = build_csv_export(store.get("state"))
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "text/csv; charset=utf-8")
-            self.send_header("Content-Disposition", 'attachment; filename="ironpulse-workout-records.csv"')
+            self.send_header("Content-Disposition", 'attachment; filename="iron-pulse-gym-workout-records.csv"')
             self.send_header("Content-Length", str(len(csv_bytes)))
             self.end_headers()
             self.wfile.write(csv_bytes)
@@ -649,7 +739,7 @@ def main() -> None:
         proto = "https"
 
     lan_ip = get_lan_ip()
-    print(f"IronPulse Hardened Server (WAF + CSP + RateLimit) listening on ({proto.upper()}):")
+    print(f"Iron Pulse Gym Workout Server (IronPulseWAF/4.0 + CSP + RateLimit) listening on ({proto.upper()}):")
     print(f"  PC:     {proto}://localhost:{port}")
     print(f"  Mobile: {proto}://{lan_ip}:{port}  (same Wi-Fi)")
     sys.stdout.flush()

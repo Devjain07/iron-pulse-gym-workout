@@ -3,11 +3,80 @@
 
   function stripForSpeech(text) {
     return String(text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
       .replace(/[*_`#]/g, '')
+      .replace(/[~≈]/g, 'about ')
+      .replace(/(\d+)\s*[×x]\s*(\d+)/gi, '$1 sets of $2')
+      .replace(/\b1RM\b/gi, 'one rep max')
+      .replace(/\bTDEE\b/g, 'daily calorie burn')
+      .replace(/\bDOMS\b/g, 'post-workout muscle soreness')
+      .replace(/(\d+(?:\.\d+)?)\s*kg\/week/gi, '$1 kilograms per week')
+      .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1 kilograms')
+      .replace(/(\d+(?:\.\d+)?)\s*lbs?\b/gi, '$1 pounds')
+      .replace(/(\d+(?:\.\d+)?)\s*kcal\/day/gi, '$1 calories per day')
+      .replace(/(\d+(?:\.\d+)?)\s*kcal\b/gi, '$1 calories')
+      .replace(/(\d+(?:\.\d+)?)\s*g\/day/gi, '$1 grams per day')
+      .replace(/(\d+(?:\.\d+)?)\s*L\/day/gi, '$1 liters per day')
       .replace(/[•·]/g, ', ')
       .replace(/\n+/g, '. ')
       .replace(/\s{2,}/g, ' ')
+      .replace(/\.\s*\./g, '.')
       .trim();
+  }
+
+  function splitSpeechSentences(cleanText) {
+    const parts = cleanText
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 1);
+    return parts.length ? parts : [cleanText];
+  }
+
+  function scoreFemaleVoice(v) {
+    const name = `${v.name || ''}`.toLowerCase();
+    const lang = `${v.lang || ''}`.toLowerCase();
+    let score = lang.startsWith('en') ? 60 : -100;
+
+    if (/\b(aria|jenny|sonia|libby|natasha|neerja|clara|molly|maisie|michelle|emma|ava|allison|samantha|victoria|karen|moira|tessa|hazel|susan|zira|female|woman)\b/.test(name)) {
+      score += 220;
+    }
+    if (/google (uk english female|us english)/i.test(v.name || '')) {
+      score += 210;
+    }
+    if (/\b(natural|neural|online)\b/.test(name)) {
+      score += 90;
+    }
+    if (/en-(us|gb|in|au)/i.test(lang)) {
+      score += 20;
+    }
+    if (/\b(david|mark|george|daniel|guy|ryan|eric|christopher|steffan|ravi|prabhat|james|male)\b/.test(name)) {
+      score -= 180;
+    }
+    return score;
+  }
+
+  function computePlateLoad(targetWeight, unit) {
+    const isLbs = unit === 'lbs';
+    const barWeight = isLbs ? 45 : 20;
+    const plateSet = isLbs ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25];
+    if (targetWeight <= barWeight) {
+      return { barWeight, perSide: [], remainder: 0, total: barWeight };
+    }
+    let eachSide = (targetWeight - barWeight) / 2;
+    const perSide = [];
+    for (const plate of plateSet) {
+      while (eachSide + 1e-6 >= plate) {
+        perSide.push(plate);
+        eachSide -= plate;
+      }
+    }
+    const loadedPerSide = perSide.reduce((a, b) => a + b, 0);
+    return {
+      barWeight,
+      perSide,
+      remainder: Math.round(eachSide * 2 * 100) / 100,
+      total: Math.round((barWeight + loadedPerSide * 2) * 100) / 100,
+    };
   }
 
   function findBestMatchingExercise(query, allExercises) {
@@ -157,6 +226,64 @@
       );
     }
 
+    // 2.5. Barbell Plate Math, 1RM Estimator, Warm-Up Ramp & Progressive Overload
+    if (/\b(plate|plates|barbell load|load bar)\b/.test(q)) {
+      const m = q.match(/(\d+(?:\.\d+)?)\s*(lbs?|kg)?/);
+      const askUnit = m?.[2]?.startsWith('lb') ? 'lbs' : m?.[2] === 'kg' ? 'kg' : unit;
+      const target = m ? Number(m[1]) : askUnit === 'lbs' ? 135 : 60;
+      const load = computePlateLoad(target, askUnit);
+      const sideText = load.perSide.length
+        ? load.perSide.map((p) => `${p} ${askUnit}`).join(' + ')
+        : 'Empty bar only';
+      return (
+        `🏋️ **Barbell Plate Loading for ${target} ${askUnit}:**\n` +
+        `• **Olympic Bar:** ${load.barWeight} ${askUnit}\n` +
+        `• **Each Side:** **${sideText}**\n` +
+        `• **Exact Total:** ${load.total} ${askUnit}` +
+        (load.remainder > 0 ? ` (${load.remainder} ${askUnit} short of exact target — add micro-plates if available)` : '') +
+        `\n\nTip: You can also use the **🏋️ Plates** button in the top bar anytime!`
+      );
+    }
+
+    if (/\b(1rm|one rep max|max lift|epley)\b/.test(q)) {
+      const nums = [...q.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+      const w = nums.length >= 2 ? nums[1] || nums[0] : nums[0] || 60;
+      // Handle "1rm 80 kg 6 reps" (first number 1 comes from "1rm")
+      const cleanNums = q.replace(/\b1rm\b/g, '').match(/\d+(?:\.\d+)?/g)?.map(Number) || [];
+      const liftW = cleanNums[0] || w;
+      const reps = Math.min(20, Math.max(1, Math.round(cleanNums[1] || 5)));
+      const est1RM = reps === 1 ? liftW : Math.round(liftW * (1 + reps / 30) * 10) / 10;
+      const work80 = Math.round(est1RM * 0.8 * 2) / 2;
+      const work70 = Math.round(est1RM * 0.7 * 2) / 2;
+      return (
+        `📈 **1-Rep Max (1RM) Estimate (Epley Formula):**\n` +
+        `• Based on **${liftW} ${unit} × ${reps} reps**, your estimated **1RM is ${est1RM} ${unit}**.\n` +
+        `• **Strength Zone (~80%):** ~${work80} ${unit} for 5–6 reps\n` +
+        `• **Hypertrophy Zone (~70%):** ~${work70} ${unit} for 10–12 reps`
+      );
+    }
+
+    if (/\b(warm ?up|ramp|prepare|stretch)\b/.test(q)) {
+      return (
+        `🔥 **5-Minute Smart Warm-Up Protocol (Injury Prevention):**\n` +
+        `• **2–3 min Light Pulse:** Brisk treadmill incline walk, rowing, or arm swings + hip circles.\n` +
+        `• **Ramp-Up Sets on Exercise #1:**\n` +
+        `  1. Empty bar / light weight × 10 easy reps\n` +
+        `  2. ~50% working weight × 6 crisp reps\n` +
+        `  3. ~75% working weight × 3 fast reps\n` +
+        `• Then rest 60 seconds and crush your first real working set!`
+      );
+    }
+
+    if (/\b(overload|plateau|heavier|increase weight|progress faster)\b/.test(q)) {
+      return (
+        `🚀 **Double-Progression Rule (Never Plateau):**\n` +
+        `• Suppose your target is **8–12 reps**. Stay at your current weight until every set hits **12 clean reps**.\n` +
+        `• Next workout, add **+2.5 kg (or +5 lbs)** and work back up from 8 reps.\n` +
+        `• Also aim for 7.5–8h sleep and hit your daily protein target so muscles actually adapt!`
+      );
+    }
+
     // 3. Specific Exercise Form & Step-by-Step Query
     const matchedEx = findBestMatchingExercise(q, allExercises);
     if (matchedEx && /\b(how|step|form|do|perform|explain|guide|muscle|machine|instruct|tip|what is)\b/.test(q) || (matchedEx && q.split(/\s+/).length <= 4)) {
@@ -234,13 +361,14 @@
 
     // 6. Helpful Conversational Fallback
     return (
-      `👋 **Hi! I’m Dr. Pulse — your AI Fitness, Calorie & Health Coach.**\n` +
+      `👋 **Hi! I’m Aria — your Iron Pulse Gym Workout AI Coach.**\n` +
       `You can type or tap **🎙️ Speak** to ask me anything, such as:\n` +
       `• *"How do I perform Barbell Bench Press step by step?"*\n` +
+      `• *"Plates for 80 kg"* or *"1RM for 70 kg 6 reps"*\n` +
       `• *"How many calories and protein should I eat to lose weight?"*\n` +
       `• *"My knees hurt during squats — what safer exercises can I do?"*\n` +
       `• *"What is my workout routine today?"*\n\n` +
-      `*(Clinical note: General wellness & fitness guidance only — consult a physician for medical diagnosis or severe symptoms.)*`
+      `*(General fitness & wellness coaching — always consult a licensed doctor for medical diagnosis or acute injury.)*`
     );
   }
 
@@ -249,17 +377,58 @@
     let autoSpeak = true;
     let recognition = null;
     let isListening = false;
+    let speechCancelled = false;
+    let selectedVoiceURI = '';
+    try {
+      selectedVoiceURI = localStorage.getItem('ironpulse_voice_uri') || '';
+    } catch {
+      selectedVoiceURI = '';
+    }
+
     const messages = [
       {
         role: 'assistant',
         text:
-          `👋 **Welcome! I’m Dr. Pulse**, your AI Gym, Nutrition & Health Coach.\n` +
-          `Ask me about **exercise steps**, **calorie & protein intake**, **weight loss**, or **joint & recovery advice**.\n` +
-          `Tap **🎙️ Speak** to ask with your voice—I will listen and speak my answer back to you!`,
+          `👋 **Welcome to Iron Pulse Gym Workout! I’m Aria**, your AI Gym, Nutrition & Health Coach.\n` +
+          `Ask me about **exercise steps**, **barbell plates**, **1RM math**, **calorie & protein goals**, or **recovery advice**.\n` +
+          `Tap **🎙️ Speak** anytime—I speak back in a calm, natural voice!`,
       },
     ];
 
+    function getBestVoicesList() {
+      if (!('speechSynthesis' in window)) return [];
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices
+        .slice()
+        .filter((v) => /^en/i.test(v.lang))
+        .sort((a, b) => scoreFemaleVoice(b) - scoreFemaleVoice(a));
+    }
+
+    function populateVoiceSelect() {
+      const sel = document.getElementById('assistant-voice-select');
+      if (!sel) return;
+      const list = getBestVoicesList();
+      if (!list.length) {
+        sel.innerHTML = '<option value="">Default System Voice</option>';
+        return;
+      }
+      const chosen =
+        (selectedVoiceURI && list.find((v) => v.voiceURI === selectedVoiceURI)) || list[0];
+      selectedVoiceURI = chosen.voiceURI;
+      sel.innerHTML = list
+        .slice(0, 12)
+        .map((v) => {
+          const isFem = scoreFemaleVoice(v) >= 200;
+          const badge = isFem ? '👩 ' : '';
+          const cleanName = v.name.replace(/Microsoft |Google |Desktop /g, '').slice(0, 32);
+          return `<option value="${ctx.escapeHtml(v.voiceURI)}">${badge}${ctx.escapeHtml(cleanName)} (${ctx.escapeHtml(v.lang)})</option>`;
+        })
+        .join('');
+      sel.value = selectedVoiceURI;
+    }
+
     function stopSpeaking() {
+      speechCancelled = true;
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -271,21 +440,43 @@
       stopSpeaking();
       const clean = stripForSpeech(text);
       if (!clean) return;
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.rate = 1.02;
-      utter.pitch = 1.0;
-      const voices = window.speechSynthesis.getVoices();
+
+      speechCancelled = false;
+      const sentences = splitSpeechSentences(clean);
+      const sortedVoices = getBestVoicesList();
+      const allVoices = window.speechSynthesis.getVoices() || [];
       const preferred =
-        voices.find((v) => /en/i.test(v.lang) && /(natural|google|aria|samantha|daniel|zira)/i.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang));
-      if (preferred) utter.voice = preferred;
+        allVoices.find((v) => selectedVoiceURI && v.voiceURI === selectedVoiceURI) ||
+        sortedVoices[0] ||
+        allVoices.find((v) => /en/i.test(v.lang));
 
       const stopBtn = document.getElementById('btn-assistant-stop-voice');
-      utter.onstart = () => stopBtn?.classList.remove('hidden');
-      utter.onend = () => stopBtn?.classList.add('hidden');
-      utter.onerror = () => stopBtn?.classList.add('hidden');
+      stopBtn?.classList.remove('hidden');
 
-      window.speechSynthesis.speak(utter);
+      let idx = 0;
+      function speakNext() {
+        if (speechCancelled || idx >= sentences.length) {
+          stopBtn?.classList.add('hidden');
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(sentences[idx]);
+        idx += 1;
+        utter.rate = 0.96;
+        utter.pitch = 1.07;
+        utter.volume = 1.0;
+        if (preferred) {
+          utter.voice = preferred;
+          utter.lang = preferred.lang || 'en-US';
+        }
+        utter.onend = () => {
+          if (!speechCancelled) {
+            speakNext();
+          }
+        };
+        utter.onerror = () => stopBtn?.classList.add('hidden');
+        window.speechSynthesis.speak(utter);
+      }
+      speakNext();
     }
 
     function formatMsgHtml(text) {
@@ -450,15 +641,28 @@
         if (m) speakText(m.text);
       });
 
+      document.getElementById('assistant-voice-select')?.addEventListener('change', (e) => {
+        selectedVoiceURI = e.target.value;
+        try {
+          localStorage.setItem('ironpulse_voice_uri', selectedVoiceURI);
+        } catch {
+          // ignore
+        }
+        speakText('Hi! I am Aria, your Iron Pulse Gym Workout coach. Ready when you are!');
+      });
+
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
+        populateVoiceSelect();
+        window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
       }
     }
 
-    return { bind, toggleDrawer, sendUserMessage };
+    return { bind, toggleDrawer, sendUserMessage, computePlateLoad };
   }
 
   global.GymAssistant = {
     createAssistantController,
+    computePlateLoad,
   };
 })(window);

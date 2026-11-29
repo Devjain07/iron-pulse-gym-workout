@@ -1,0 +1,6 @@
+gym-records.json
+gym-records.json.tmp
+backups/
+__pycache__/
+*.pyc
+.DS_Store

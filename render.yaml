@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: ironpulse-fitness
+    runtime: python
+    plan: starter
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: ironpulse-data
+      mountPath: /data
+      sizeGB: 1

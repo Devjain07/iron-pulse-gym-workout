@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Captain's Chair Pull-Up &amp; Core Mat Station">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#0b1d36"/>
+      <stop offset="65%" stop-color="#060c18"/>
+      <stop offset="100%" stop-color="#03060f"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a364d"/>
+      <stop offset="50%" stop-color="#141c2c"/>
+      <stop offset="100%" stop-color="#0b101b"/>
+    </linearGradient>
+    <linearGradient id="neonCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#bgGlow)"/>
+  <!-- Floor Grid -->
+  <path d="M0 325 H640 M0 355 H640 M80 310 L20 400 M200 310 L170 400 M320 310 V400 M440 310 L470 400 M560 310 L620 400" stroke="#00f0ff" stroke-opacity="0.14" stroke-width="1"/>
+  <ellipse cx="305" cy="340" rx="180" ry="18" fill="#000" opacity="0.65"/>
+
+  <!-- Captain's Chair Base Frame -->
+  <path d="M180 335 L205 315 H360 L385 335 M205 315 V120 M355 315 V120" stroke="url(#steel)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M180 335 L205 315 H360 L385 335 M205 315 V120 M355 315 V120" stroke="#00f0ff" stroke-opacity="0.32" stroke-width="1.5" fill="none"/>
+
+  <!-- Overhead Pull-Up Bar -->
+  <path d="M185 110 L205 80 H355 L375 110" stroke="url(#steel)" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <line x1="165" y1="80" x2="395" y2="80" stroke="#475569" stroke-width="9" stroke-linecap="round"/>
+  <line x1="165" y1="80" x2="205" y2="80" stroke="#00f0ff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="355" y1="80" x2="395" y2="80" stroke="#00f0ff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Backrest & Armrest Pads -->
+  <rect x="242" y="138" width="76" height="92" rx="10" fill="#11192b" stroke="#00f0ff" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="190" y="205" width="44" height="16" rx="6" fill="#152036" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="1.5"/>
+  <rect x="326" y="205" width="44" height="16" rx="6" fill="#152036" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="1.5"/>
+  <!-- Dip / Leg Raise Handles -->
+  <line x1="196" y1="200" x2="196" y2="180" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="364" y1="200" x2="364" y2="180" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Core Exercise Mat & Ab Wheel -->
+  <path d="M405 322 L545 308 L590 338 L445 356 Z" fill="#0f1b2e" stroke="url(#neonCyan)" stroke-width="2"/>
+  <circle cx="485" cy="306" r="19" fill="#0b1322" stroke="#00f0ff" stroke-width="3"/>
+  <line x1="464" y1="306" x2="506" y2="306" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- HUD Label -->
+  <rect x="22" y="22" width="230" height="30" rx="6" fill="#040814" stroke="#00f0ff" stroke-opacity="0.4"/>
+  <text x="36" y="42" fill="#00f0ff" font-family="monospace" font-size="12" font-weight="700">ABS TOWER + CORE STATION</text>
+</svg>

@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#03060f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IronPulse" />
+  <meta name="apple-mobile-web-app-title" content="Iron Pulse" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-  <title>IronPulse — Cyber-HUD 6-Day Gym &amp; Fat-Loss OS</title>
+  <title>Iron Pulse Gym Workout — Smart 6-Day Gym &amp; Fitness Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -23,13 +24,22 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          <svg viewBox="0 0 64 64" width="32" height="32" fill="none">
+            <defs>
+              <linearGradient id="ip-shield" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 6L55 13v19c0 14-10 23-23 27C19 55 9 46 9 32V13z" fill="#091021" stroke="url(#ip-shield)" stroke-width="3.2"/>
+            <rect x="14" y="23" width="5" height="18" rx="2" fill="#0ea5e9"/>
+            <rect x="45" y="23" width="5" height="18" rx="2" fill="#0ea5e9"/>
+            <path d="M13 32h9l4.5-10 5 18 4.5-12 3 4h12" stroke="#00f5d4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div>
-          <h1>IRONPULSE <span class="hud-tag">OS</span></h1>
-          <p class="subtitle">6-DAY TRAINING OS</p>
+          <h1>IRON PULSE <span class="hud-tag">GYM WORKOUT</span></h1>
+          <p class="subtitle">SMART 6-DAY FITNESS TRACKER</p>
         </div>
       </div>
 
@@ -61,8 +71,14 @@
       </nav>
 
       <div class="topbar-actions">
-        <button class="btn btn-primary btn-sm hidden" id="btn-install-pwa" title="Install IronPulse Mobile App">
+        <button class="btn btn-primary btn-sm hidden" id="btn-install-pwa" title="Install Iron Pulse Gym Workout App">
           📲 Install App
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-open-plates" title="Olympic Barbell Plate Calculator">
+          🏋️ Plates
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-open-monitor" title="Real-Time Server &amp; Firewall Telemetry">
+          🛡️ Monitor
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-watch-video" title="Watch &amp; Download App Promo Video">
           🎬 Video
@@ -129,7 +145,7 @@
     <!-- Quick Onboarding Banner (shown only when no logs exist yet) -->
     <div class="sample-banner hidden" id="sample-banner">
       <div>
-        <strong>Welcome to IronPulse!</strong> Log today's gym session below, set up your <a href="#" id="link-banner-profile" class="inline-link">Profile</a>, read the <a href="#" id="link-banner-guide" class="inline-link">Guide</a>, or load 2 weeks of realistic sample records to preview charts &amp; PRs.
+        <strong>Welcome to Iron Pulse Gym Workout!</strong> Log today's gym session below, set up your <a href="#" id="link-banner-profile" class="inline-link">Profile</a>, read the <a href="#" id="link-banner-guide" class="inline-link">Guide</a>, or load 2 weeks of realistic sample records to preview charts &amp; PRs.
       </div>
       <div class="sample-banner-actions">
         <button class="btn btn-primary btn-sm" id="btn-load-sample">Load 14-Day Sample Data</button>
@@ -662,7 +678,7 @@
       <div class="guide-hero card">
         <div>
           <span class="hero-day-pill">Manual &amp; Walkthrough</span>
-          <h2 style="margin-top:8px;">How IronPulse Works — Complete Guide &amp; Instructions</h2>
+          <h2 style="margin-top:8px;">How Iron Pulse Gym Workout Works — Complete Guide &amp; Instructions</h2>
           <p class="muted-text" style="margin-top:4px;">
             Everything explained clearly so you can follow your 6-day gym plan, record every daily workout accurately, and lose weight sustainably.
           </p>
@@ -674,7 +690,7 @@
         <article class="card guide-step-card">
           <span class="step-num">Step 1</span>
           <h3>Set Up Your Profile</h3>
-          <p class="muted-text">Go to the <strong>👤 Profile</strong> tab and enter your name, height, starting weight, target weight, and daily goals (water, steps, calorie burn). IronPulse computes your BMI, BMR, and recommended daily calorie intake automatically.</p>
+          <p class="muted-text">Go to the <strong>👤 Profile</strong> tab and enter your name, height, starting weight, target weight, and daily goals (water, steps, calorie burn). Iron Pulse computes your BMI, BMR, and recommended daily calorie intake automatically.</p>
         </article>
         <article class="card guide-step-card">
           <span class="step-num">Step 2</span>
@@ -841,7 +857,7 @@
 
         <h4 class="sub-heading">Backup, Spreadsheet &amp; Sample Records</h4>
         <div class="backup-actions">
-          <a class="btn btn-outline btn-sm" id="btn-export-csv" href="/api/export/csv" download="ironpulse-workout-records.csv">📊 Export Excel / CSV</a>
+          <a class="btn btn-outline btn-sm" id="btn-export-csv" href="/api/export/csv" download="iron-pulse-gym-workout-records.csv">📊 Export Excel / CSV</a>
           <button class="btn btn-outline btn-sm" id="btn-export-json">⬇ Export JSON</button>
           <label class="btn btn-outline btn-sm file-upload-btn">
             ⬆ Import JSON
@@ -980,7 +996,7 @@
       <div class="modal-header">
         <div>
           <span class="modal-eyebrow">APP SHOWCASE // 1080P HD</span>
-          <h3 id="video-modal-title">IronPulse Promo &amp; Walkthrough Video</h3>
+          <h3 id="video-modal-title">Iron Pulse Gym Workout — Walkthrough Video</h3>
         </div>
         <button class="btn btn-ghost btn-icon" data-close-modal="modal-video" aria-label="Close">✕</button>
       </div>
@@ -989,29 +1005,132 @@
           <source src="IronPulse-App-Showcase.mp4" type="video/mp4" />
         </video>
         <p class="muted-text" style="margin-top:10px;">
-          Share this MP4 video directly on WhatsApp, Telegram, or social media to showcase your 6-day gym tracker, machine guides, progress graphs, and Dr. Pulse AI assistant.
+          Share this MP4 video directly on WhatsApp, Telegram, or social media to showcase Iron Pulse Gym Workout: 6-day gym tracker, machine guides, progress graphs, and Aria AI voice coach.
         </p>
       </div>
       <div class="modal-footer">
-        <a class="btn btn-outline btn-sm" href="IronPulse-App-Showcase.mp4" download="IronPulse-App-Showcase.mp4">⬇ Download MP4 Video</a>
+        <a class="btn btn-outline btn-sm" href="IronPulse-App-Showcase.mp4" download="Iron-Pulse-Gym-Workout-Showcase.mp4">⬇ Download MP4 Video</a>
         <button class="btn btn-primary btn-sm" data-close-modal="modal-video">Close</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL: Olympic Barbell Plate Calculator -->
+  <div class="modal-backdrop hidden" id="modal-plates" role="dialog" aria-modal="true" aria-labelledby="plates-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">GYM UTILITY // BARBELL MATH</span>
+          <h3 id="plates-modal-title">🏋️ Olympic Plate Calculator</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-plates" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="field-label" for="plate-calc-target">Target Lift Weight</label>
+            <input type="number" step="2.5" min="15" id="plate-calc-target" class="input" value="60" />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="plate-calc-bar">Barbell Weight</label>
+            <select id="plate-calc-bar" class="input">
+              <option value="20" selected>20 kg (Olympic Men's)</option>
+              <option value="15">15 kg (Women's / Technique)</option>
+              <option value="45">45 lbs (Olympic Bar)</option>
+              <option value="35">35 lbs (Light Bar)</option>
+            </select>
+          </div>
+        </div>
+        <div class="plate-preset-row" id="plate-preset-row">
+          <button type="button" class="filter-pill" data-plate-val="40">40 kg</button>
+          <button type="button" class="filter-pill" data-plate-val="60">60 kg</button>
+          <button type="button" class="filter-pill" data-plate-val="80">80 kg</button>
+          <button type="button" class="filter-pill" data-plate-val="100">100 kg</button>
+          <button type="button" class="filter-pill" data-plate-val="120">120 kg</button>
+        </div>
+        <div class="plate-barbell-stage" id="plate-calc-visual" aria-live="polite"></div>
+        <div class="mobile-guide-box" id="plate-calc-result"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-plates">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Real-Time Server, Sync & WAF Firewall Monitor -->
+  <div class="modal-backdrop hidden" id="modal-monitor" role="dialog" aria-modal="true" aria-labelledby="monitor-modal-title">
+    <div class="modal modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">LIVE TELEMETRY // IRONPULSE WAF v4.0</span>
+          <h3 id="monitor-modal-title">🛡️ Real-Time Server &amp; Firewall Monitor</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-monitor" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="monitor-grid">
+          <div class="monitor-stat-card">
+            <span class="kpi-label">Server Status</span>
+            <strong id="mon-status">Checking...</strong>
+          </div>
+          <div class="monitor-stat-card">
+            <span class="kpi-label">Live Uptime</span>
+            <strong id="mon-uptime">—</strong>
+          </div>
+          <div class="monitor-stat-card">
+            <span class="kpi-label">Total Requests</span>
+            <strong id="mon-requests">0</strong>
+          </div>
+          <div class="monitor-stat-card">
+            <span class="kpi-label">WAF Threats Blocked</span>
+            <strong id="mon-blocked" style="color:var(--success);">0</strong>
+          </div>
+          <div class="monitor-stat-card">
+            <span class="kpi-label">Auto-Banned IPs</span>
+            <strong id="mon-bans">0</strong>
+          </div>
+          <div class="monitor-stat-card">
+            <span class="kpi-label">Sync Version &amp; Backups</span>
+            <strong id="mon-version">—</strong>
+          </div>
+        </div>
+
+        <div class="mobile-guide-box" style="margin-top:12px;">
+          <strong>Active Defense Layers:</strong>
+          <div class="report-score-pills" id="mon-security-pills" style="margin-top:8px;">
+            <span class="report-pill">Loading firewall layers...</span>
+          </div>
+        </div>
+
+        <h4 class="sub-heading" style="margin-top:14px;">Recent Security &amp; Rate-Limit Events</h4>
+        <div class="monitor-events-list" id="mon-events-list">
+          <p class="muted-text">No security blocks recorded — all traffic normal.</p>
+        </div>
+
+        <div class="pro-tip-callout" style="margin-top:12px;">
+          <strong>Security Transparency:</strong> Built-in IronPulseWAF/4.0 blocks path traversal, XSS/SQLi probes, prototype pollution, and excessive bursts automatically. Third-party web trust seals (such as McAfee/TrustedSite or Google Safe Browsing) only certify live public domains after external portal registration.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" id="btn-monitor-refresh">↻ Refresh Live</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-monitor">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating AI Health & Voice Assistant Launcher + Drawer -->
-  <button type="button" class="assistant-fab" id="btn-open-assistant" title="Ask Dr. Pulse — Voice &amp; Chat Health Assistant" aria-label="Open Dr. Pulse AI Assistant">
+  <button type="button" class="assistant-fab" id="btn-open-assistant" title="Ask Aria — Iron Pulse Gym Workout AI Coach" aria-label="Open Aria AI Assistant">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-    <span>Ask Dr. Pulse</span>
+    <span>Ask Aria AI</span>
   </button>
 
-  <aside class="assistant-drawer hidden" id="assistant-drawer" aria-label="Dr. Pulse Voice &amp; Health Chat Assistant">
+  <aside class="assistant-drawer hidden" id="assistant-drawer" aria-label="Aria — Iron Pulse Voice &amp; Health Chat Assistant">
     <div class="assistant-header">
       <div class="assistant-title-wrap">
-        <div class="assistant-avatar" aria-hidden="true">🩺</div>
+        <div class="assistant-avatar" aria-hidden="true">👩‍⚕️</div>
         <div>
-          <h3>Dr. Pulse AI</h3>
-          <p class="muted-text" style="font-size:0.72rem;">Exercises · Calories · Health Advice (Voice + Chat)</p>
+          <h3>Aria — Iron Pulse AI</h3>
+          <p class="muted-text" style="font-size:0.72rem;">Workouts · Plates · 1RM · Natural Voice</p>
         </div>
       </div>
       <div class="assistant-header-actions">
@@ -1021,11 +1140,18 @@
       </div>
     </div>
 
+    <div class="assistant-voice-bar">
+      <label for="assistant-voice-select" class="voice-bar-label">🎙️ Coach Voice:</label>
+      <select id="assistant-voice-select" class="input voice-select" aria-label="Select AI Coach Voice"></select>
+    </div>
+
     <div class="assistant-quick-chips" id="assistant-quick-chips">
       <button type="button" class="filter-pill" data-ask="What is my calorie and protein target for fat loss?">🔥 My Calories</button>
       <button type="button" class="filter-pill" data-ask="What is my workout today?">🏋️ Today's Plan</button>
+      <button type="button" class="filter-pill" data-ask="Plates for 80 kg">💿 Plates 80 kg</button>
+      <button type="button" class="filter-pill" data-ask="1RM 70 kg 6 reps">📈 1RM Calc</button>
       <button type="button" class="filter-pill" data-ask="How to perform Barbell Bench Press step by step?">📋 Bench Steps</button>
-      <button type="button" class="filter-pill" data-ask="My knees hurt during squats, what should I do?">🩺 Knee Pain Advice</button>
+      <button type="button" class="filter-pill" data-ask="My knees hurt during squats, what should I do?">🩺 Knee Advice</button>
     </div>
 
     <div class="assistant-messages" id="assistant-messages"></div>

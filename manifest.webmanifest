@@ -1,7 +1,7 @@
 {
-  "name": "IronPulse OS — 6-Day Gym & Health Tracker",
-  "short_name": "IronPulse",
-  "description": "6-Day Gym Workout Split, Daily Progress Report Graph, Machine Guides & Dr. Pulse Voice AI",
+  "name": "Iron Pulse Gym Workout",
+  "short_name": "Iron Pulse",
+  "description": "Iron Pulse Gym Workout — 6-Day Training Split, Daily Progress Report Graph, Plate Calculator, Machine Guides & Aria Voice AI",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

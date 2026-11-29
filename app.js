@@ -2055,7 +2055,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ironpulse-backup-${toISODate(new Date())}.json`;
+      a.download = `iron-pulse-backup-${toISODate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Exported JSON backup.');
@@ -2130,7 +2130,7 @@
       if (secBox) {
         if (serverSyncEnabled && serverSecurityInfo) {
           secBox.innerHTML = [
-            `<span class="report-pill">🛡️ WAF: <strong>Active</strong></span>`,
+            `<span class="report-pill">🛡️ Firewall: <strong>IronPulseWAF/4.0</strong></span>`,
             `<span class="report-pill">🚦 Rate Limit: <strong>On</strong></span>`,
             `<span class="report-pill">🔒 CSP &amp; Anti-XSS: <strong>On</strong></span>`,
             `<span class="report-pill">🔐 Connection: <strong>${window.location.protocol === 'https:' || serverSecurityInfo.tls ? 'HTTPS TLS' : 'Local LAN'}</strong></span>`,
@@ -2174,11 +2174,189 @@
       }
     }, 15000);
 
+    // Plate Calculator & Live Server Monitor Modals
+    let monitorPollTimer = null;
+
+    function formatUptime(totalSec) {
+      const s = Math.max(0, Number(totalSec) || 0);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h}h ${m}m ${rem}s`;
+      if (m > 0) return `${m}m ${rem}s`;
+      return `${rem}s`;
+    }
+
+    function getPlateStyle(plate, unitStr) {
+      const colorsKg = {
+        25: ['#ef4444', 82],
+        20: ['#2563eb', 76],
+        15: ['#eab308', 68],
+        10: ['#16a34a', 60],
+        5: ['#475569', 50],
+        2.5: ['#1e293b', 42],
+        1.25: ['#64748b', 36],
+      };
+      const colorsLbs = {
+        45: ['#2563eb', 82],
+        35: ['#eab308', 72],
+        25: ['#16a34a', 62],
+        10: ['#475569', 52],
+        5: ['#1e293b', 44],
+        2.5: ['#64748b', 36],
+      };
+      const map = unitStr === 'lbs' ? colorsLbs : colorsKg;
+      return map[plate] || ['#0ea5e9', 48];
+    }
+
+    function renderPlateCalculator() {
+      const targetInput = document.getElementById('plate-calc-target');
+      const barSelect = document.getElementById('plate-calc-bar');
+      const visualEl = document.getElementById('plate-calc-visual');
+      const resultEl = document.getElementById('plate-calc-result');
+      if (!targetInput || !barSelect || !visualEl || !resultEl) return;
+
+      const barW = Number(barSelect.value) || 20;
+      const unitStr = barW >= 35 ? 'lbs' : 'kg';
+      const targetW = Math.max(barW, Number(targetInput.value) || barW);
+      const plateSet = unitStr === 'lbs' ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25];
+
+      let remSide = (targetW - barW) / 2;
+      const perSide = [];
+      plateSet.forEach((p) => {
+        while (remSide + 1e-6 >= p) {
+          perSide.push(p);
+          remSide -= p;
+        }
+      });
+      const loadedTotal = Math.round((barW + perSide.reduce((a, b) => a + b, 0) * 2) * 100) / 100;
+      const diff = Math.round((targetW - loadedTotal) * 100) / 100;
+
+      const buildDiscs = (arr) =>
+        arr
+          .map((p) => {
+            const [bg, h] = getPlateStyle(p, unitStr);
+            return `<span class="plate-disc" style="background:${bg}; height:${h}px;">${p}</span>`;
+          })
+          .join('');
+
+      visualEl.innerHTML = `
+        <div class="plate-side-group">${buildDiscs(perSide.slice().reverse())}</div>
+        <div class="plate-collar"></div>
+        <div class="plate-bar-center" title="Barbell ${barW} ${unitStr}"></div>
+        <div class="plate-collar"></div>
+        <div class="plate-side-group">${buildDiscs(perSide)}</div>
+      `;
+
+      const sideText = perSide.length ? perSide.map((p) => `${p} ${unitStr}`).join(' + ') : 'Empty Barbell (no extra plates)';
+      resultEl.innerHTML = `
+        <strong>Each Side:</strong> ${escapeHtml(sideText)}<br/>
+        <strong>Loaded Total:</strong> ${loadedTotal} ${unitStr} (${barW} ${unitStr} bar)` +
+        (diff > 0 ? `<br/><span class="muted-text">Remaining ${diff} ${unitStr} (use fractional micro-plates if needed).</span>` : '');
+    }
+
+    async function fetchAndRenderMonitor() {
+      const statusEl = document.getElementById('mon-status');
+      const uptimeEl = document.getElementById('mon-uptime');
+      const reqEl = document.getElementById('mon-requests');
+      const blkEl = document.getElementById('mon-blocked');
+      const banEl = document.getElementById('mon-bans');
+      const verEl = document.getElementById('mon-version');
+      const secEl = document.getElementById('mon-security-pills');
+      const evEl = document.getElementById('mon-events-list');
+      if (!statusEl) return;
+
+      if (!window.location.protocol.startsWith('http')) {
+        statusEl.textContent = 'Offline (file://)';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/monitor', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Monitor unreachable');
+        const data = await res.json();
+        statusEl.textContent = `ONLINE · ${data.serverEngine || 'WAF/4.0'}`;
+        statusEl.style.color = 'var(--success)';
+        uptimeEl.textContent = formatUptime(data.uptimeSec);
+        reqEl.textContent = `${data.totalRequests ?? 0} (${data.apiRequests ?? 0} API)`;
+        blkEl.textContent = String((data.wafBlockedCount || 0) + (data.rateLimitedCount || 0));
+        banEl.textContent = String(data.activeBannedIps || 0);
+        verEl.textContent = `v${data.version || 0} · ${data.backupCount || 0} snapshots`;
+
+        const sec = data.security || {};
+        secEl.innerHTML = [
+          `<span class="report-pill">🛡️ WAF Engine: <strong>${sec.waf ? 'Active' : 'Off'}</strong></span>`,
+          `<span class="report-pill">🚦 Rate Limit: <strong>${sec.rateLimit ? 'On' : 'Off'}</strong></span>`,
+          `<span class="report-pill">🔒 Strict CSP &amp; XSS Guard: <strong>${sec.csp ? 'On' : 'Off'}</strong></span>`,
+          `<span class="report-pill">🔐 Transport: <strong>${window.location.protocol === 'https:' || sec.tls ? 'HTTPS TLS' : 'LAN HTTP'}</strong></span>`,
+        ].join('');
+
+        const events = Array.isArray(data.recentEvents) ? data.recentEvents : [];
+        evEl.innerHTML = events.length
+          ? events
+              .map((ev) => {
+                const t = ev.time ? ev.time.slice(11, 19) + 'Z' : '';
+                return `<div class="monitor-event-row"><span class="monitor-event-kind">${escapeHtml(ev.kind)}</span><span>${escapeHtml(ev.ip)} — ${escapeHtml(ev.detail)}</span><span class="muted-text">${escapeHtml(t)}</span></div>`;
+              })
+              .join('')
+          : '<p class="muted-text">No security blocks recorded — all traffic normal.</p>';
+      } catch (_) {
+        statusEl.textContent = 'Server Offline / Local Mode';
+        statusEl.style.color = 'var(--warning)';
+      }
+    }
+
+    function stopMonitorPolling() {
+      if (monitorPollTimer) {
+        clearInterval(monitorPollTimer);
+        monitorPollTimer = null;
+      }
+    }
+
+    document.getElementById('btn-open-plates')?.addEventListener('click', () => {
+      renderPlateCalculator();
+      openModal('modal-plates');
+    });
+    document.getElementById('plate-calc-target')?.addEventListener('input', renderPlateCalculator);
+    document.getElementById('plate-calc-bar')?.addEventListener('change', (e) => {
+      const barW = Number(e.target.value) || 20;
+      const isLbs = barW >= 35;
+      const row = document.getElementById('plate-preset-row');
+      const vals = isLbs ? [95, 135, 185, 225, 275] : [40, 60, 80, 100, 120];
+      const u = isLbs ? 'lbs' : 'kg';
+      if (row) {
+        row.innerHTML = vals
+          .map((v) => `<button type="button" class="filter-pill" data-plate-val="${v}">${v} ${u}</button>`)
+          .join('');
+      }
+      renderPlateCalculator();
+    });
+    document.getElementById('plate-preset-row')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-plate-val]');
+      if (!btn) return;
+      const inp = document.getElementById('plate-calc-target');
+      if (inp) {
+        inp.value = btn.dataset.plateVal;
+        renderPlateCalculator();
+      }
+    });
+
+    document.getElementById('btn-open-monitor')?.addEventListener('click', () => {
+      fetchAndRenderMonitor();
+      stopMonitorPolling();
+      monitorPollTimer = setInterval(fetchAndRenderMonitor, 3000);
+      openModal('modal-monitor');
+    });
+    document.getElementById('btn-monitor-refresh')?.addEventListener('click', fetchAndRenderMonitor);
+
     // Modal close buttons & backdrop click
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.dataset.closeModal === 'modal-video') {
           document.getElementById('app-promo-video')?.pause();
+        }
+        if (btn.dataset.closeModal === 'modal-monitor') {
+          stopMonitorPolling();
         }
         closeModal(btn.dataset.closeModal);
       });
@@ -2188,6 +2366,9 @@
         if (e.target === backdrop) {
           if (backdrop.id === 'modal-video') {
             document.getElementById('app-promo-video')?.pause();
+          }
+          if (backdrop.id === 'modal-monitor') {
+            stopMonitorPolling();
           }
           backdrop.classList.add('hidden');
         }
@@ -2305,7 +2486,7 @@
       deferredInstallPrompt.prompt();
       const choice = await deferredInstallPrompt.userChoice;
       if (choice.outcome === 'accepted') {
-        showToast('IronPulse App installed!');
+        showToast('Iron Pulse Gym Workout installed!');
       }
       deferredInstallPrompt = null;
       installHeaderBtn?.classList.add('hidden');
