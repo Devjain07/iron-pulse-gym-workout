@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#03060f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IronPulse" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <title>IronPulse — Cyber-HUD 6-Day Gym &amp; Fat-Loss OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="cyber-bg-canvas" aria-hidden="true"></canvas>
+  <div class="cyber-grid-overlay" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>IRONPULSE <span class="hud-tag">OS</span></h1>
+          <p class="subtitle">6-DAY TRAINING OS</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main views">
+        <button class="nav-tab active" role="tab" aria-selected="true" data-view="log" id="tab-log">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+          <span>Daily Log</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="plan" id="tab-plan">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>6-Day Plan</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="library" id="tab-library">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Exercises</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="progress" id="tab-progress">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Progress</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="profile" id="tab-profile">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          <span>Profile</span>
+        </button>
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="guide" id="tab-guide">
+          <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>Guide</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm hidden" id="btn-install-pwa" title="Install IronPulse Mobile App">
+          📲 Install App
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-watch-video" title="Watch &amp; Download App Promo Video">
+          🎬 Video
+        </button>
+        <button class="btn btn-ghost btn-sm sync-pill" id="btn-mobile-link" title="Mobile Direct Link &amp; Live Sync Status">
+          <span id="sync-status-dot" class="sync-dot"></span>
+          <span id="sync-status-text">Mobile Sync</span>
+        </button>
+        <button class="profile-chip" id="header-profile-chip" title="Open your Profile &amp; Body Metrics">
+          <span class="profile-avatar-sm" id="header-avatar">U</span>
+          <span class="profile-chip-name" id="header-profile-name">Set Profile</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-unit-toggle" title="Switch weight unit (kg / lbs)">
+          <strong id="unit-label">kg</strong>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-theme-toggle" title="Toggle dark/light theme" aria-label="Toggle theme">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <button class="btn btn-outline btn-sm" id="btn-open-data" title="Goals, Backup &amp; Sample Data">
+          Backup
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary KPI Strip -->
+    <section class="kpi-strip" aria-label="Weekly fitness summary">
+      <div class="kpi-card kpi-accent">
+        <span class="kpi-label">This Week (6-Day Goal)</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpi-week-count">0 / 6</strong>
+          <span class="kpi-pill" id="kpi-week-badge">Start today</span>
+        </div>
+        <div class="week-dots" id="week-strip" aria-label="Monday to Sunday completion status"></div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Active Streak &amp; Total</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpi-streak">0 days</strong>
+          <span class="kpi-sub" id="kpi-total-sessions">0 total workouts</span>
+        </div>
+        <div class="mini-progress-track"><div class="mini-progress-fill" id="kpi-week-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Bodyweight &amp; Goal</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpi-weight">—</strong>
+          <span class="kpi-sub" id="kpi-weight-delta">Set goal in Profile</span>
+        </div>
+        <div class="mini-progress-track"><div class="mini-progress-fill fill-blue" id="kpi-weight-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">7-Day Cardio &amp; Burn</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value" id="kpi-calories">0 kcal</strong>
+          <span class="kpi-sub" id="kpi-cardio-mins">0 min cardio</span>
+        </div>
+        <p class="kpi-micro-note">Includes strength + fat-burn cardio</p>
+      </div>
+    </section>
+
+    <!-- Quick Onboarding Banner (shown only when no logs exist yet) -->
+    <div class="sample-banner hidden" id="sample-banner">
+      <div>
+        <strong>Welcome to IronPulse!</strong> Log today's gym session below, set up your <a href="#" id="link-banner-profile" class="inline-link">Profile</a>, read the <a href="#" id="link-banner-guide" class="inline-link">Guide</a>, or load 2 weeks of realistic sample records to preview charts &amp; PRs.
+      </div>
+      <div class="sample-banner-actions">
+        <button class="btn btn-primary btn-sm" id="btn-load-sample">Load 14-Day Sample Data</button>
+        <button class="btn btn-ghost btn-sm" id="btn-dismiss-banner">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DAILY WORKOUT LOGGER -->
+    <main id="view-log" class="view-panel active">
+      <!-- Hero Banner for Current Day -->
+      <div class="hero-session-card card" id="hero-session-card">
+        <div class="hero-muscle-map-slot" id="hero-muscle-map" aria-label="Targeted muscles illustration"></div>
+        <div class="hero-session-left">
+          <div class="hero-eyebrow-row">
+            <span class="hero-day-pill" id="hero-day-pill">Day 1</span>
+            <span class="hero-muscle-tags" id="hero-muscle-tags">Chest · Upper · Fat Burn</span>
+          </div>
+          <h2 id="hero-day-title">Chest &amp; Triceps + Fat Burn</h2>
+          <p class="muted-text" id="hero-day-focus">Chest hypertrophy &amp; calorie finisher</p>
+          <div class="hero-progress-meta" style="margin-top: 12px;">
+            <span>Session Completion</span>
+            <strong id="hero-pct-text">0%</strong>
+          </div>
+          <div class="progress-track-lg">
+            <div class="progress-fill-lg" id="hero-progress-bar" style="width: 0%"></div>
+          </div>
+          <p class="hero-how-to">
+            💡 <strong>How to log:</strong> Enter weight &amp; reps, tap <strong>✓</strong> on finished sets, use the rest timer, then click <strong>Save &amp; Complete Day</strong>.
+          </p>
+        </div>
+        <div class="hero-score-slot">
+          <div id="hero-score-ring"></div>
+          <span class="muted-text" style="font-size:0.72rem; text-align:center;">Daily Progress Score</span>
+        </div>
+      </div>
+
+      <div class="log-toolbar card">
+        <div class="toolbar-group">
+          <label class="field-label" for="log-date-input">Workout Date</label>
+          <div class="date-nav">
+            <button class="btn btn-ghost btn-icon" id="btn-prev-day" title="Previous day" aria-label="Previous day">◀</button>
+            <input type="date" id="log-date-input" class="input" />
+            <button class="btn btn-ghost btn-icon" id="btn-next-day" title="Next day" aria-label="Next day">▶</button>
+            <button class="btn btn-ghost btn-sm" id="btn-today">Today</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group grow">
+          <label class="field-label" for="log-day-select">6-Day Plan Assignment</label>
+          <div class="plan-assign-row">
+            <select id="log-day-select" class="input select"></select>
+            <button class="btn btn-outline btn-sm" id="btn-load-plan-day" title="Reset exercises to selected plan template">
+              Load Template
+            </button>
+            <button class="btn btn-outline btn-sm" id="btn-copy-last" title="Copy weights &amp; reps from your last matching session">
+              Copy Last Session
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <span class="status-badge" id="log-status-badge">Draft</span>
+          <button class="btn btn-primary" id="btn-complete-workout">
+            ✓ Save &amp; Complete Day
+          </button>
+        </div>
+      </div>
+
+      <div class="log-layout">
+        <!-- Left: Exercises & Sets -->
+        <div class="log-main">
+          <!-- Rest Timer & Live Session Stopwatch -->
+          <div class="timer-bar card" aria-label="Rest timer and workout stopwatch">
+            <div class="timer-info">
+              <span class="timer-title">⏱ Rest</span>
+              <span class="timer-display" id="timer-display">01:30</span>
+              <div class="stopwatch-pill" title="Live Workout Elapsed Time">
+                <span class="muted-text" style="font-size:0.7rem;">SESSION</span>
+                <strong class="stopwatch-time" id="stopwatch-display">00:00</strong>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-sw-toggle">▶</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-sw-reset" title="Reset session stopwatch">↺</button>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-ghost btn-xs timer-preset" data-sec="45">45s</button>
+              <button class="btn btn-ghost btn-xs timer-preset" data-sec="60">60s</button>
+              <button class="btn btn-ghost btn-xs timer-preset" data-sec="90">90s</button>
+              <button class="btn btn-ghost btn-xs timer-preset" data-sec="120">2m</button>
+              <button class="btn btn-primary btn-sm" id="btn-timer-toggle">Start</button>
+              <button class="btn btn-ghost btn-sm" id="btn-timer-reset">Reset</button>
+            </div>
+          </div>
+
+          <!-- Exercise Cards Container -->
+          <div id="log-exercises-list" class="exercises-stack"></div>
+
+          <!-- Add Exercise to Today -->
+          <div class="add-exercise-bar card">
+            <div class="add-exercise-left">
+              <select id="quick-add-exercise-select" class="input select" aria-label="Choose exercise to add"></select>
+              <button class="btn btn-outline" id="btn-quick-add-exercise">+ Add Exercise</button>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-open-custom-ex-from-log">+ Create Custom Exercise</button>
+          </div>
+        </div>
+
+        <!-- Right: Daily Health, Weight-Loss & Notes -->
+        <aside class="log-sidebar">
+          <div class="card metrics-card">
+            <div class="card-header">
+              <div>
+                <h2>Daily Health &amp; Weight-Loss</h2>
+                <p class="muted-text" style="font-size:0.75rem;">Track weigh-in, burn, steps &amp; hydration</p>
+              </div>
+              <span class="kpi-pill" id="metrics-date-label">Today</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="form-field">
+                <label class="field-label" for="input-bodyweight">Bodyweight (<span class="unit-text">kg</span>)</label>
+                <input type="number" step="0.1" min="20" max="400" id="input-bodyweight" class="input" placeholder="e.g. 78.5" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-calories">Est. Burn (kcal)</label>
+                <input type="number" step="10" min="0" max="5000" id="input-calories" class="input" placeholder="e.g. 420" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-cardio">Cardio (minutes)</label>
+                <input type="number" step="1" min="0" max="300" id="input-cardio" class="input" placeholder="e.g. 20" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-steps">Daily Steps</label>
+                <input type="number" step="100" min="0" max="100000" id="input-steps" class="input" placeholder="e.g. 8500" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-water">Water (Liters)</label>
+                <input type="number" step="0.2" min="0" max="15" id="input-water" class="input" placeholder="e.g. 3.0" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-rpe" title="Rate of Perceived Exertion: 1 easy - 10 max effort">Effort (1-10 RPE)</label>
+                <input type="number" step="1" min="1" max="10" id="input-rpe" class="input" placeholder="e.g. 8" />
+              </div>
+            </div>
+
+            <!-- Live Daily Target Progress Bars -->
+            <div class="daily-targets-box" id="daily-targets-box">
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>🔥 Calorie Burn Goal</span><span id="target-burn-text">0 / 400 kcal</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill fill-orange" id="target-burn-bar" style="width:0%"></div></div>
+              </div>
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>👟 Daily Steps Goal</span><span id="target-steps-text">0 / 9,000</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill fill-blue" id="target-steps-bar" style="width:0%"></div></div>
+              </div>
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>💧 Hydration Goal</span><span id="target-water-text">0 / 3.0 L</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill" id="target-water-bar" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-top: 12px;">
+              <label class="field-label" for="input-notes">Daily Record Notes</label>
+              <textarea id="input-notes" class="input textarea" rows="3" placeholder="Energy levels, form cues, PRs, meal &amp; sleep quality..."></textarea>
+            </div>
+
+            <div class="session-summary-box" id="session-summary-box">
+              <div class="summary-stat">
+                <span class="summary-label">Sets Done</span>
+                <strong id="summary-sets">0 / 0</strong>
+              </div>
+              <div class="summary-stat">
+                <span class="summary-label">Total Volume</span>
+                <strong id="summary-volume">0 kg</strong>
+              </div>
+              <div class="summary-stat">
+                <span class="summary-label">Total Reps</span>
+                <strong id="summary-reps">0</strong>
+              </div>
+            </div>
+
+            <div class="sidebar-footer-actions">
+              <button class="btn btn-primary btn-block" id="btn-save-draft">Save Daily Record</button>
+              <button class="btn btn-ghost btn-sm btn-block danger-text" id="btn-delete-log">Clear This Day's Log</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Daily Progress Report Graph Section -->
+      <section class="card daily-report-card" id="daily-report-card" aria-label="Daily Progress Report Graph">
+        <div class="card-header daily-report-header">
+          <div>
+            <h2>📊 Daily Progress Report Graph</h2>
+            <p class="muted-text" id="daily-report-subtitle">Live visual breakdown of today's exercises, muscle mix, and 14-day progress trend</p>
+          </div>
+          <div class="daily-report-controls">
+            <div class="report-mode-tabs" role="tablist" aria-label="Report graph mode">
+              <button type="button" class="report-mode-btn active" data-report-mode="today" id="btn-report-today">Today's Breakdown</button>
+              <button type="button" class="report-mode-btn" data-report-mode="trend" id="btn-report-trend">14-Day Daily Graph</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-draw-daily-report">↻ Redraw Graph</button>
+          </div>
+        </div>
+
+        <div class="report-score-pills" id="report-score-pills">
+          <span class="report-pill">Overall Score: <strong id="pill-score-total">0%</strong></span>
+          <span class="report-pill">🏋️ Sets: <strong id="pill-score-workout">0%</strong></span>
+          <span class="report-pill">🔥 Burn: <strong id="pill-score-burn">0%</strong></span>
+          <span class="report-pill">👟 Steps: <strong id="pill-score-steps">0%</strong></span>
+          <span class="report-pill">💧 Water: <strong id="pill-score-water">0%</strong></span>
+        </div>
+
+        <div id="daily-report-graph-container" class="chart-box" style="margin-top: 12px;"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: 6-DAY WORKOUT PLAN -->
+    <section id="view-plan" class="view-panel">
+      <div class="info-callout card">
+        <div>
+          <h3>How Your 6-Day Healthy Split Works</h3>
+          <p class="muted-text">
+            Each muscle group gets targeted strength work plus recovery time: <strong>Chest</strong> (Mon) → <strong>Legs</strong> (Tue) → <strong>Upper Body</strong> (Wed) → <strong>Abs &amp; Weight-Loss HIIT</strong> (Thu) → <strong>Lower Body</strong> (Fri) → <strong>Full Upper + Calorie Burn</strong> (Sat) → <strong>Sunday Active Recovery</strong>. Click <strong>Customize</strong> on any card to swap exercises or adjust target sets &amp; reps.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btn-reset-plan">Restore Default 6-Day Plan</button>
+      </div>
+
+      <div id="plan-grid" class="plan-grid"></div>
+    </section>
+
+    <!-- VIEW 3: EXERCISE LIBRARY -->
+    <section id="view-library" class="view-panel">
+      <div class="section-header">
+        <div>
+          <h2>Exercise Library &amp; Form Cues</h2>
+          <p class="muted-text">Filter by Chest, Legs, Upper Body, Lower Body, Abs &amp; Core, or Fat-Burn Cardio. Tap <strong>+ Add to Current Log</strong> to include any exercise in today's session.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-open-custom-ex">+ New Custom Exercise</button>
+      </div>
+
+      <div class="library-filters card">
+        <div class="filter-pills" id="library-category-pills"></div>
+        <input type="search" id="library-search" class="input search-input" placeholder="Search exercises (e.g. squat, bench, plank, HIIT)..." />
+      </div>
+
+      <div id="library-grid" class="library-grid"></div>
+    </section>
+
+    <!-- VIEW 4: PROGRESS & HISTORY -->
+    <section id="view-progress" class="view-panel">
+      <div class="progress-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>Bodyweight &amp; Weight-Loss Trend</h2>
+              <p class="muted-text" id="weight-trend-subtitle">Track daily weigh-ins against your goal</p>
+            </div>
+            <span class="kpi-pill" id="weight-progress-badge">—</span>
+          </div>
+          <div id="weight-chart-container" class="chart-box"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>Training Volume &amp; Strength</h2>
+              <p class="muted-text">Total lifted volume (sets × reps × weight) or max weight per exercise</p>
+            </div>
+            <select id="volume-chart-filter" class="input select select-sm" aria-label="Select exercise or total volume">
+              <option value="all">Total Daily Volume</option>
+            </select>
+          </div>
+          <div id="volume-chart-container" class="chart-box"></div>
+        </div>
+      </div>
+
+      <!-- 28-Day Consistency Heatmap + PRs -->
+      <div class="progress-secondary-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>28-Day Workout Consistency</h2>
+              <p class="muted-text">Click any day square to inspect or log that date</p>
+            </div>
+            <div class="heatmap-legend">
+              <span class="legend-item"><span class="dot dot-done"></span>Trained</span>
+              <span class="legend-item"><span class="dot dot-rest"></span>Rest</span>
+              <span class="legend-item"><span class="dot dot-miss"></span>Unlogged</span>
+            </div>
+          </div>
+          <div id="consistency-heatmap" class="heatmap-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Personal Records (PRs)</h2>
+              <p class="muted-text">Automatic best weight &amp; rep record per exercise</p>
+            </div>
+          </div>
+          <div id="pr-list" class="pr-list"></div>
+        </div>
+      </div>
+
+      <!-- Full Daily History Logbook -->
+      <div class="card history-card">
+        <div class="card-header history-header">
+          <div>
+            <h2>Daily Workout Record History</h2>
+            <p class="muted-text">Click <strong>Open / Edit</strong> on any record to review or update sets, weight, and notes</p>
+          </div>
+          <div class="history-filters">
+            <select id="history-day-filter" class="input select select-sm">
+              <option value="all">All Workout Days</option>
+            </select>
+            <input type="search" id="history-search" class="input search-input-sm" placeholder="Search notes or exercise..." />
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: USER PROFILE & HEALTH METRICS -->
+    <section id="view-profile" class="view-panel">
+      <!-- Profile Hero Banner -->
+      <div class="profile-hero card">
+        <div class="profile-hero-left">
+          <div class="profile-avatar-lg" id="profile-avatar-lg">U</div>
+          <div>
+            <div class="profile-name-row">
+              <h2 id="profile-display-name">Your Fitness Profile</h2>
+              <span class="kpi-pill" id="profile-goal-badge">Fat Loss &amp; 6-Day Plan</span>
+            </div>
+            <p class="muted-text" id="profile-subtitle">Fill in your height, weight, and goals below to unlock personalized BMI, BMR, and calorie targets.</p>
+          </div>
+        </div>
+
+        <div class="profile-journey-box">
+          <div class="journey-head">
+            <span>Weight-Loss / Goal Progress</span>
+            <strong id="profile-journey-pct">0%</strong>
+          </div>
+          <div class="progress-track-lg">
+            <div class="progress-fill-lg" id="profile-journey-bar" style="width: 0%"></div>
+          </div>
+          <div class="journey-labels">
+            <span id="profile-start-label">Start: —</span>
+            <span id="profile-current-label">Now: —</span>
+            <span id="profile-target-label">Goal: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <!-- Left: Editable Profile Form -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Personal Details &amp; Fitness Targets</h2>
+              <p class="muted-text">Saved locally in your browser &amp; included in JSON backups</p>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="prof-name">Full Name</label>
+              <input type="text" id="prof-name" class="input" placeholder="e.g. Dev Jain" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-gender">Gender (for BMR calc)</label>
+              <select id="prof-gender" class="input select">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-age">Age (Years)</label>
+              <input type="number" id="prof-age" class="input" min="13" max="100" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-height">Height (cm)</label>
+              <input type="number" id="prof-height" class="input" min="100" max="240" />
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 12px;">
+            <div class="form-field">
+              <label class="field-label" for="prof-start-weight">Starting Weight (<span class="unit-text">kg</span>)</label>
+              <input type="number" step="0.1" id="prof-start-weight" class="input" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-current-weight">Current Weight (<span class="unit-text">kg</span>)</label>
+              <input type="number" step="0.1" id="prof-current-weight" class="input" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-target-weight">Target Weight (<span class="unit-text">kg</span>)</label>
+              <input type="number" step="0.1" id="prof-target-weight" class="input" />
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 12px;">
+            <div class="form-field">
+              <label class="field-label" for="prof-goal">Primary Fitness Goal</label>
+              <select id="prof-goal" class="input select">
+                <option value="fat-loss">Reduce Weight &amp; Burn Fat</option>
+                <option value="recomp">Tone &amp; Body Recomposition</option>
+                <option value="muscle-gain">Build Strength &amp; Muscle</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-activity">Daily Activity Level</label>
+              <select id="prof-activity" class="input select">
+                <option value="sedentary">Sedentary (desk job, low steps)</option>
+                <option value="light">Lightly Active (1-3 days/wk)</option>
+                <option value="moderate">Moderately Active (4-6 days/wk)</option>
+                <option value="active">Very Active (daily intense training)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-top: 12px;">
+            <div class="form-field">
+              <label class="field-label" for="prof-burn-goal">Daily Burn Goal (kcal)</label>
+              <input type="number" step="50" id="prof-burn-goal" class="input" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-steps-goal">Daily Steps Goal</label>
+              <input type="number" step="500" id="prof-steps-goal" class="input" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="prof-water-goal">Daily Water Goal (L)</label>
+              <input type="number" step="0.2" id="prof-water-goal" class="input" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 12px;">
+            <label class="field-label" for="prof-bio">Personal Motivation / Notes</label>
+            <textarea id="prof-bio" class="input textarea" rows="2" placeholder="Why I'm training: e.g. Stay consistent 6 days/week, build upper/lower strength, and reach target weight healthily."></textarea>
+          </div>
+
+          <div style="margin-top: 14px; display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-primary" id="btn-save-profile">Save Profile Details</button>
+          </div>
+        </div>
+
+        <!-- Right: Health Calculators & Lifetime Stats -->
+        <div class="profile-side-stack">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Health &amp; Calorie Intelligence</h2>
+                <p class="muted-text">Auto-calculated from your Profile &amp; latest weigh-in</p>
+              </div>
+            </div>
+
+            <div class="health-metrics-grid">
+              <div class="health-stat-box">
+                <span class="kpi-label">Body Mass Index (BMI)</span>
+                <div class="health-stat-val">
+                  <strong id="calc-bmi">—</strong>
+                  <span class="status-badge" id="calc-bmi-cat">—</span>
+                </div>
+                <p class="muted-text" style="font-size:0.74rem; margin-top:4px;">Healthy standard range: 18.5 – 24.9</p>
+              </div>
+
+              <div class="health-stat-box">
+                <span class="kpi-label">Basal Metabolic Rate (BMR)</span>
+                <div class="health-stat-val">
+                  <strong id="calc-bmr">—</strong>
+                </div>
+                <p class="muted-text" style="font-size:0.74rem; margin-top:4px;">Calories your body burns at complete rest</p>
+              </div>
+
+              <div class="health-stat-box">
+                <span class="kpi-label">Maintenance Calories (TDEE)</span>
+                <div class="health-stat-val">
+                  <strong id="calc-tdee">—</strong>
+                </div>
+                <p class="muted-text" style="font-size:0.74rem; margin-top:4px;">Estimated daily burn with your activity level</p>
+              </div>
+
+              <div class="health-stat-box highlight-box">
+                <span class="kpi-label">Recommended Daily Intake</span>
+                <div class="health-stat-val">
+                  <strong id="calc-intake">—</strong>
+                </div>
+                <p class="muted-text" style="font-size:0.74rem; margin-top:4px;" id="calc-intake-note">Tailored for sustainable fat loss (~450 kcal deficit)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Lifetime Gym Record Summary</h2>
+                <p class="muted-text">All workouts logged across your history</p>
+              </div>
+            </div>
+            <div class="lifetime-grid">
+              <div class="lifetime-stat">
+                <span class="summary-label">Workouts Completed</span>
+                <strong id="life-workouts">0</strong>
+              </div>
+              <div class="lifetime-stat">
+                <span class="summary-label">Total Weight Lifted</span>
+                <strong id="life-volume">0 kg</strong>
+              </div>
+              <div class="lifetime-stat">
+                <span class="summary-label">Total Cardio Logged</span>
+                <strong id="life-cardio">0 min</strong>
+              </div>
+              <div class="lifetime-stat">
+                <span class="summary-label">Calories Burned</span>
+                <strong id="life-calories">0 kcal</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: WEBSITE GUIDE & INSTRUCTIONS -->
+    <section id="view-guide" class="view-panel">
+      <div class="guide-hero card">
+        <div>
+          <span class="hero-day-pill">Manual &amp; Walkthrough</span>
+          <h2 style="margin-top:8px;">How IronPulse Works — Complete Guide &amp; Instructions</h2>
+          <p class="muted-text" style="margin-top:4px;">
+            Everything explained clearly so you can follow your 6-day gym plan, record every daily workout accurately, and lose weight sustainably.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4-Step Quickstart -->
+      <div class="guide-steps-grid">
+        <article class="card guide-step-card">
+          <span class="step-num">Step 1</span>
+          <h3>Set Up Your Profile</h3>
+          <p class="muted-text">Go to the <strong>👤 Profile</strong> tab and enter your name, height, starting weight, target weight, and daily goals (water, steps, calorie burn). IronPulse computes your BMI, BMR, and recommended daily calorie intake automatically.</p>
+        </article>
+        <article class="card guide-step-card">
+          <span class="step-num">Step 2</span>
+          <h3>Follow the 6-Day Plan</h3>
+          <p class="muted-text">Open <strong>📅 6-Day Plan</strong> to view your structured split covering Chest, Legs, Upper Body, Abs &amp; Weight-Loss HIIT, Lower Body, and Full Upper + Burn (plus Sunday Recovery). Customize any day anytime.</p>
+        </article>
+        <article class="card guide-step-card">
+          <span class="step-num">Step 3</span>
+          <h3>Record Daily Workouts</h3>
+          <p class="muted-text">In <strong>🏋️ Daily Log</strong>, select today's date, log weight &amp; reps for each set, tap <strong>✓</strong>, use the Rest Timer, fill in your daily weigh-in/cardio/water, and press <strong>✓ Save &amp; Complete Day</strong>.</p>
+        </article>
+        <article class="card guide-step-card">
+          <span class="step-num">Step 4</span>
+          <h3>Track Trends &amp; PRs</h3>
+          <p class="muted-text">Visit <strong>📈 Progress</strong> to monitor your weight-loss trend line, strength &amp; volume bars, 28-day consistency heatmap, Personal Records (PRs), and full searchable logbook.</p>
+        </article>
+      </div>
+
+      <!-- Detailed Function Glossary -->
+      <div class="guide-details-grid">
+        <div class="card">
+          <h3>🏋️ Daily Log Buttons &amp; Controls Explained</h3>
+          <ul class="guide-list">
+            <li><strong>Workout Date (◀ / ▶ / Today):</strong> Switch between any date to log today's session or review/edit a past workout record.</li>
+            <li><strong>6-Day Plan Assignment &amp; Load Template:</strong> Automatically picks the day matching the weekday (e.g., Monday = Chest). Use <em>Load Template</em> if you want to switch today to a different split day.</li>
+            <li><strong>Copy Last Session:</strong> Pulls the exact weights and reps from the last time you completed this same workout day so you can add +2.5 kg or +1 rep (progressive overload).</li>
+            <li><strong>Set Checkmark (○ → ✓):</strong> Marks a set as finished. Only checked (✓) sets count toward your Session Volume, Reps, and Personal Records.</li>
+            <li><strong>⏱ Rest Timer:</strong> Tap <code>45s</code>, <code>60s</code>, <code>90s</code>, <code>2m</code>, or the <code>⏱</code> button on any exercise card to start a countdown with an audio chime when time is up.</li>
+            <li><strong>Save Daily Record vs. Save &amp; Complete Day:</strong> <em>Save Daily Record</em> saves a draft in progress; <em>Save &amp; Complete Day</em> marks the day green on your 6/6 weekly adherence strip and streak.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>📊 Metrics, Effort Scale &amp; Fat-Loss Rules</h3>
+          <ul class="guide-list">
+            <li><strong>Total Volume:</strong> Calculated as <code>Weight × Reps</code> across all completed strength sets. Increasing volume over weeks drives muscle retention and strength while dieting.</li>
+            <li><strong>Personal Record (PR) Badge:</strong> Highlights your heaviest logged weight (and best reps at that weight) for each strength exercise.</li>
+            <li><strong>Cardio &amp; Timed Exercises:</strong> For timed holds (like Plank) enter <em>seconds</em>; for cardio (like Incline Walk or HIIT) enter <em>minutes</em> in the second column.</li>
+            <li><strong>RPE Effort Scale (1–10):</strong>
+              <div class="rpe-mini-grid">
+                <span><strong>1–4:</strong> Light / Recovery</span>
+                <span><strong>5–6:</strong> Moderate, 4+ reps left</span>
+                <span><strong>7–8:</strong> Challenging, 2–3 reps left (Ideal!)</span>
+                <span><strong>9–10:</strong> Near max / all-out effort</span>
+              </div>
+            </li>
+            <li><strong>Backup &amp; Privacy:</strong> All data stays 100% private in your browser's <code>localStorage</code>. Use <strong>Backup → Export JSON</strong> regularly to save a file copy on your device.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Plan Day Editor -->
+  <div class="modal-backdrop hidden" id="modal-plan-editor" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="plan-modal-title">Edit Workout Day</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-plan-editor" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="field-label" for="edit-plan-title">Day Title</label>
+            <input type="text" id="edit-plan-title" class="input" />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="edit-plan-focus">Focus / Goal</label>
+            <input type="text" id="edit-plan-focus" class="input" />
+          </div>
+        </div>
+        <div class="form-field checkbox-row" style="margin-top: 10px;">
+          <input type="checkbox" id="edit-plan-rest" />
+          <label for="edit-plan-rest">Mark as Active Recovery / Rest Day</label>
+        </div>
+
+        <h4 class="sub-heading">Planned Exercises (Sets × Reps/Min)</h4>
+        <div id="edit-plan-exercises" class="plan-edit-list"></div>
+
+        <div class="plan-add-row">
+          <select id="edit-plan-add-select" class="input select"></select>
+          <button class="btn btn-outline btn-sm" id="btn-plan-add-ex">+ Add to Day</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-plan-editor">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-plan-day">Save Day Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Exercise -->
+  <div class="modal-backdrop hidden" id="modal-custom-ex" role="dialog" aria-modal="true" aria-labelledby="custom-ex-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="custom-ex-title">Create Custom Exercise</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-custom-ex" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label class="field-label" for="custom-ex-name">Exercise Name</label>
+          <input type="text" id="custom-ex-name" class="input" placeholder="e.g. Pec Deck Fly" />
+        </div>
+        <div class="form-grid-2" style="margin-top: 10px;">
+          <div class="form-field">
+            <label class="field-label" for="custom-ex-cat">Category</label>
+            <select id="custom-ex-cat" class="input select"></select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="custom-ex-type">Tracking Type</label>
+            <select id="custom-ex-type" class="input select">
+              <option value="strength">Strength (Weight × Reps)</option>
+              <option value="timed">Timed Hold (Seconds)</option>
+              <option value="cardio">Cardio (Minutes)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3" style="margin-top: 10px;">
+          <div class="form-field">
+            <label class="field-label" for="custom-ex-sets">Default Sets</label>
+            <input type="number" id="custom-ex-sets" class="input" value="3" min="1" max="15" />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="custom-ex-reps">Default Reps/Min</label>
+            <input type="number" id="custom-ex-reps" class="input" value="12" min="1" max="300" />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="custom-ex-weight">Start Weight (<span class="unit-text">kg</span>)</label>
+            <input type="number" id="custom-ex-weight" class="input" value="20" min="0" step="0.5" />
+          </div>
+        </div>
+        <div class="form-field" style="margin-top: 10px;">
+          <label class="field-label" for="custom-ex-tip">Form Cue / Notes (optional)</label>
+          <input type="text" id="custom-ex-tip" class="input" placeholder="Keep core tight and control tempo" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-custom-ex">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-custom-ex">Add Exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Data Backup & Quick Goals -->
+  <div class="modal-backdrop hidden" id="modal-data" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="data-modal-title">Data Backup &amp; Quick Goals</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-data" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="field-label" for="goal-weight-input">Target Bodyweight (<span class="unit-text">kg</span>)</label>
+            <input type="number" step="0.1" id="goal-weight-input" class="input" placeholder="e.g. 74.0" />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="goal-calories-input">Daily Burn Goal (kcal)</label>
+            <input type="number" step="50" id="goal-calories-input" class="input" placeholder="e.g. 400" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <h4 class="sub-heading">Backup, Spreadsheet &amp; Sample Records</h4>
+        <div class="backup-actions">
+          <a class="btn btn-outline btn-sm" id="btn-export-csv" href="/api/export/csv" download="ironpulse-workout-records.csv">📊 Export Excel / CSV</a>
+          <button class="btn btn-outline btn-sm" id="btn-export-json">⬇ Export JSON</button>
+          <label class="btn btn-outline btn-sm file-upload-btn">
+            ⬆ Import JSON
+            <input type="file" id="input-import-json" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-outline btn-sm" id="btn-modal-load-sample">Load 14-Day Sample Data</button>
+          <button class="btn btn-ghost btn-sm danger-text" id="btn-clear-all-data">Reset All Data</button>
+        </div>
+
+        <hr class="divider" />
+        <h4 class="sub-heading">Server Checkpoints (Auto-Saved History)</h4>
+        <div id="server-backups-list" class="server-backups-list">
+          <p class="muted-text">Checking server snapshots...</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="modal-data">Close</button>
+        <button class="btn btn-primary" id="btn-save-goals">Save Goals</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Mobile Direct Link & Sync -->
+  <div class="modal-backdrop hidden" id="modal-mobile" role="dialog" aria-modal="true" aria-labelledby="mobile-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="mobile-modal-title">📱 Mobile Access &amp; Live Sync</h3>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-mobile" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text" id="mobile-sync-summary">
+          Checking sync server connection...
+        </p>
+
+        <div class="form-field" style="margin-top: 12px;">
+          <label class="field-label" for="mobile-lan-url">Direct Mobile Link (Same Wi-Fi)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="mobile-lan-url" class="input" readonly value="http://localhost:8000" />
+            <button class="btn btn-primary btn-sm" id="btn-copy-mobile-url">Copy</button>
+          </div>
+        </div>
+
+        <div class="mobile-guide-box">
+          <strong>🛡️ Security &amp; Firewall Protections:</strong>
+          <div class="report-score-pills" id="mobile-security-badges" style="margin-top:8px;">
+            <span class="report-pill">Checking firewall...</span>
+          </div>
+        </div>
+
+        <div class="mobile-guide-box">
+          <strong>How Mobile ↔ PC Sync Works:</strong>
+          <ul class="guide-list" style="margin-top:6px;">
+            <li>Every set, workout, profile edit, and weight log you save is automatically stored on the server (<code>gym-records.json</code>).</li>
+            <li>When you log a workout on your phone, your PC updates automatically (or tap <strong>↻ Sync Now</strong>).</li>
+            <li><strong>Add to Home Screen:</strong> Open the link on your phone browser and tap <em>Share → Add to Home Screen</em> (iOS) or <em>Menu → Install App / Add to Home Screen</em> (Android).</li>
+            <li><strong>Access Outside Home Wi-Fi:</strong> Run a secure tunnel like Cloudflare Tunnel (<code>cloudflared tunnel --url http://localhost:8000</code>) or Tailscale on your PC to get an HTTPS link usable anywhere.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline btn-sm hidden" id="btn-modal-install-pwa">📲 Install App</button>
+        <button class="btn btn-outline btn-sm" id="btn-sync-now">↻ Sync Now</button>
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-mobile">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gym Machine & Step-by-Step Exercise Guide -->
+  <div class="modal-backdrop hidden" id="modal-machine-preview" role="dialog" aria-modal="true" aria-labelledby="machine-modal-title">
+    <div class="modal modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">FORM &amp; MACHINE GUIDE</span>
+          <h3 id="machine-modal-title">Gym Machine &amp; Form Guide</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-machine-preview" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="machine-preview-frame">
+          <img id="machine-modal-img" src="" alt="Gym equipment preview" />
+          <div class="machine-preview-overlay">
+            <span class="cat-badge" id="machine-modal-cat">Category</span>
+            <span class="machine-equip-pill" id="machine-modal-equip">Equipment</span>
+          </div>
+        </div>
+
+        <div class="guide-badges-row">
+          <span class="guide-chip"><strong>Target:</strong> <span id="machine-modal-muscles">—</span></span>
+          <span class="guide-chip"><strong>Breathing:</strong> <span id="machine-modal-breathing">—</span></span>
+        </div>
+
+        <h4 class="sub-heading" style="margin-top: 14px;">Step-by-Step How to Perform</h4>
+        <ol class="step-guide-list" id="machine-modal-steps"></ol>
+
+        <div class="pro-tip-callout">
+          <strong>Pro Cue:</strong> <span id="machine-modal-tip"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-machine-preview">Got It — Ready to Train</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (shown on mobile screens <= 768px) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <button class="nav-tab active" data-view="log">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+      <span>Log</span>
+    </button>
+    <button class="nav-tab" data-view="plan">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Plan</span>
+    </button>
+    <button class="nav-tab" data-view="library">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="nav-tab" data-view="progress">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Progress</span>
+    </button>
+    <button class="nav-tab" data-view="profile">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+      <span>Profile</span>
+    </button>
+    <button class="nav-tab" data-view="guide">
+      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+      <span>Guide</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: App Showcase Promo Video -->
+  <div class="modal-backdrop hidden" id="modal-video" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+    <div class="modal modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">APP SHOWCASE // 1080P HD</span>
+          <h3 id="video-modal-title">IronPulse Promo &amp; Walkthrough Video</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-video" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <video id="app-promo-video" controls playsinline preload="metadata" style="width:100%; border-radius:10px; border:1px solid var(--border); background:#03060f;">
+          <source src="IronPulse-App-Showcase.mp4" type="video/mp4" />
+        </video>
+        <p class="muted-text" style="margin-top:10px;">
+          Share this MP4 video directly on WhatsApp, Telegram, or social media to showcase your 6-day gym tracker, machine guides, progress graphs, and Dr. Pulse AI assistant.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-outline btn-sm" href="IronPulse-App-Showcase.mp4" download="IronPulse-App-Showcase.mp4">⬇ Download MP4 Video</a>
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-video">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AI Health & Voice Assistant Launcher + Drawer -->
+  <button type="button" class="assistant-fab" id="btn-open-assistant" title="Ask Dr. Pulse — Voice &amp; Chat Health Assistant" aria-label="Open Dr. Pulse AI Assistant">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    <span>Ask Dr. Pulse</span>
+  </button>
+
+  <aside class="assistant-drawer hidden" id="assistant-drawer" aria-label="Dr. Pulse Voice &amp; Health Chat Assistant">
+    <div class="assistant-header">
+      <div class="assistant-title-wrap">
+        <div class="assistant-avatar" aria-hidden="true">🩺</div>
+        <div>
+          <h3>Dr. Pulse AI</h3>
+          <p class="muted-text" style="font-size:0.72rem;">Exercises · Calories · Health Advice (Voice + Chat)</p>
+        </div>
+      </div>
+      <div class="assistant-header-actions">
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-assistant-autospeak" title="Speak answers aloud automatically">🔊 Auto-Speak: ON</button>
+        <button type="button" class="btn btn-ghost btn-xs hidden" id="btn-assistant-stop-voice">⏹ Stop Voice</button>
+        <button type="button" class="btn btn-ghost btn-icon" id="btn-close-assistant" aria-label="Close assistant">✕</button>
+      </div>
+    </div>
+
+    <div class="assistant-quick-chips" id="assistant-quick-chips">
+      <button type="button" class="filter-pill" data-ask="What is my calorie and protein target for fat loss?">🔥 My Calories</button>
+      <button type="button" class="filter-pill" data-ask="What is my workout today?">🏋️ Today's Plan</button>
+      <button type="button" class="filter-pill" data-ask="How to perform Barbell Bench Press step by step?">📋 Bench Steps</button>
+      <button type="button" class="filter-pill" data-ask="My knees hurt during squats, what should I do?">🩺 Knee Pain Advice</button>
+    </div>
+
+    <div class="assistant-messages" id="assistant-messages"></div>
+
+    <div class="assistant-voice-status hidden" id="assistant-voice-status"></div>
+
+    <div class="assistant-input-bar">
+      <button type="button" class="btn btn-outline btn-sm mic-btn" id="btn-assistant-mic" title="Tap and speak your question">
+        🎙️ Speak
+      </button>
+      <input type="text" id="assistant-input" class="input" placeholder="Ask about exercises, calories, pain, or tap Speak..." />
+      <button type="button" class="btn btn-primary btn-sm" id="btn-assistant-send">Send</button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="pictorials.js"></script>
+  <script defer src="charts.js"></script>
+  <script defer src="assistant.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
