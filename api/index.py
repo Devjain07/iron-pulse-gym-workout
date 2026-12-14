@@ -5,7 +5,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from server import GymSyncHandler  # noqa: E402
+from server import GymSyncHandler, app  # noqa: E402
 
-# Vercel Python Serverless Function entrypoint (http.server.BaseHTTPRequestHandler subclass)
-handler = GymSyncHandler
+
+class handler(GymSyncHandler):
+    """Vercel BaseHTTPRequestHandler fallback (WSGI `app` above handles Vercel CLI 68+)."""
+    pass

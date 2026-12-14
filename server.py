@@ -1687,6 +1687,103 @@ class GymSyncHandler(SimpleHTTPRequestHandler):
     do_OPTIONS = _method_blocked
 
 
+class _KeepOpenBytesIO(io.BytesIO):
+    """Prevent StreamRequestHandler.finish() from closing the buffer before WSGI reads it."""
+
+    def close(self) -> None:
+        pass
+
+
+class _WsgiMockSocket:
+    def __init__(self, raw_request: bytes, out_buf: io.BytesIO) -> None:
+        self._in = io.BytesIO(raw_request)
+        self._out = out_buf
+
+    def makefile(self, mode: str, *args, **kwargs):
+        return self._in if "r" in mode else self._out
+
+    def settimeout(self, timeout: float | None) -> None:
+        pass
+
+    def sendall(self, data: bytes) -> None:
+        self._out.write(data)
+
+    def close(self) -> None:
+        pass
+
+
+class _WsgiMockServer:
+    def __init__(self, host: str, port: int) -> None:
+        self.server_address = (host, port)
+
+
+def wsgi_app(environ: dict, start_response):
+    """Pure-Python WSGI entrypoint for Vercel CLI / @vercel/python & WSGI servers."""
+    method = (environ.get("REQUEST_METHOD") or "GET").upper()
+    raw_uri = environ.get("RAW_URI") or environ.get("REQUEST_URI")
+    if raw_uri:
+        target = raw_uri
+    else:
+        path_info = environ.get("PATH_INFO") or "/"
+        qs = environ.get("QUERY_STRING") or ""
+        target = f"{path_info}?{qs}" if qs else path_info
+
+    hdr_lines: list[str] = []
+    has_connection = False
+    for k, v in environ.items():
+        if k.startswith("HTTP_") and isinstance(v, str):
+            name = "-".join(part.capitalize() for part in k[5:].split("_"))
+            if name.lower() == "connection":
+                has_connection = True
+                hdr_lines.append("Connection: close")
+            else:
+                hdr_lines.append(f"{name}: {v}")
+    if environ.get("CONTENT_TYPE"):
+        hdr_lines.append(f"Content-Type: {environ['CONTENT_TYPE']}")
+
+    body = b""
+    try:
+        content_len = int(environ.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        content_len = 0
+    if content_len > 0 and environ.get("wsgi.input") is not None:
+        body = environ["wsgi.input"].read(min(content_len, 16 * 1024 * 1024))
+        hdr_lines.append(f"Content-Length: {len(body)}")
+    if not has_connection:
+        hdr_lines.append("Connection: close")
+
+    raw_req = (f"{method} {target} HTTP/1.1\r\n" + "\r\n".join(hdr_lines) + "\r\n\r\n").encode("latin-1") + body
+    out_buf = _KeepOpenBytesIO()
+    sock = _WsgiMockSocket(raw_req, out_buf)
+    remote = environ.get("REMOTE_ADDR") or "127.0.0.1"
+    try:
+        srv_port = int(environ.get("SERVER_PORT") or (443 if IS_VERCEL else 8000))
+    except ValueError:
+        srv_port = 443
+    mock_srv = _WsgiMockServer(environ.get("SERVER_NAME") or "localhost", srv_port)
+
+    GymSyncHandler(sock, (remote, 0), mock_srv)
+    raw_resp = out_buf.getvalue()
+    io.BytesIO.close(out_buf)
+
+    head_raw, _, resp_body = raw_resp.partition(b"\r\n\r\n")
+    head_lines = head_raw.decode("latin-1").split("\r\n")
+    status_line = head_lines[0] if head_lines else "HTTP/1.0 200 OK"
+    status_text = status_line.split(" ", 1)[1] if " " in status_line else "200 OK"
+    resp_headers: list[tuple[str, str]] = []
+    for line in head_lines[1:]:
+        if ":" in line:
+            hk, hv = line.split(":", 1)
+            if hk.strip().lower() not in {"server", "date", "connection", "keep-alive", "transfer-encoding"}:
+                resp_headers.append((hk.strip(), hv.strip()))
+    start_response(status_text, resp_headers)
+    return [resp_body]
+
+
+# Vercel / ASGI-WSGI Framework entrypoint alias
+app = wsgi_app
+
+
 class HardenedThreadingHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 128

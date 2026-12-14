@@ -1,4 +1,5 @@
-.git/
+.git
+.git/**
 __pycache__/
 *.pyc
 backups/
@@ -9,4 +10,5 @@ ironpulse.db-wal
 ironpulse.db-shm
 gym-records.json
 gym-records.json.tmp
-.vercel/
+.vercel
+.vercel/**
