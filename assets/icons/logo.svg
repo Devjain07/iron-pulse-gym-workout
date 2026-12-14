@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ip-rim" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00f3ff"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#bc13fe"/>
+    </linearGradient>
+    <linearGradient id="ip-steel" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#060812"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#04060d"/>
+  <!-- Octagonal Beveled Steel Crest -->
+  <polygon points="22,8 42,8 56,22 56,42 42,56 22,56 8,42 8,22" fill="url(#ip-steel)" stroke="url(#ip-rim)" stroke-width="2.6"/>
+  <polygon points="24,14 40,14 50,24 50,40 40,50 24,50 14,40 14,24" fill="#070a15" stroke="#bc13fe" stroke-opacity="0.7" stroke-width="1.4"/>
+  <!-- Barbell Plates -->
+  <rect x="3.5" y="25" width="3.5" height="14" rx="1.4" fill="#00f3ff"/>
+  <rect x="8" y="21" width="4.5" height="22" rx="1.8" fill="#1e293b" stroke="#00f3ff" stroke-width="1.4"/>
+  <rect x="51.5" y="21" width="4.5" height="22" rx="1.8" fill="#1e293b" stroke="#bc13fe" stroke-width="1.4"/>
+  <rect x="57" y="25" width="3.5" height="14" rx="1.4" fill="#00f3ff"/>
+  <!-- Electric Cyan EKG Heartbeat Pulse -->
+  <path d="M12.5 32h7.5l3.5-8.5 4.2 15.5 4.3-19 4.2 17.5 3.3-9 2.8 3.5H51.5" stroke="#00f3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -173,6 +173,8 @@ CORE_INTEGRITY_FILES = [
     "storage_backend.py",
     "api/index.py",
     "manifest.webmanifest",
+    "favicon.ico",
+    "assets/icons/logo.svg",
     "privacy.html",
     ".well-known/security.txt",
     ".well-known/assetlinks.json",
@@ -256,14 +258,16 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("application/json", ".json")
 
 FAVICON_SVG = (
-    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    b'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    b'<stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#8b5cf6"/>'
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">'
+    b'<defs><linearGradient id="ip-rim" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">'
+    b'<stop offset="0%" stop-color="#00f3ff"/><stop offset="100%" stop-color="#bc13fe"/>'
     b'</linearGradient></defs>'
-    b'<rect width="64" height="64" rx="14" fill="#040812"/>'
-    b'<path d="M32 8L53 14v18c0 13-9 21-21 26C20 53 11 45 11 32V14z" fill="#091021" stroke="url(#g)" stroke-width="3"/>'
-    b'<path d="M16 32h7l4-10 5 18 5-12 3 4h8" fill="none" stroke="#00f5d4" stroke-width="4" '
-    b'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    b'<rect width="64" height="64" rx="14" fill="#04060d"/>'
+    b'<polygon points="22,8 42,8 56,22 56,42 42,56 22,56 8,42 8,22" fill="#0b1020" stroke="url(#ip-rim)" stroke-width="2.6"/>'
+    b'<rect x="4" y="24" width="4" height="16" rx="1.4" fill="#00f3ff"/>'
+    b'<rect x="56" y="24" width="4" height="16" rx="1.4" fill="#bc13fe"/>'
+    b'<path d="M13 32h7l3.5-8.5 4.2 15.5 4.3-19 4.2 17.5 3.3-9 2.8 3.5H51" '
+    b'stroke="#00f3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 )
 
 
