@@ -1,55 +1,47 @@
-# Deploying IronPulse to a Named HTTPS Server & Google Play Store
+# Deploying Iron Pulse to Vercel (Mobile Phone Access Without a Laptop Terminal)
 
-Because publishing an official app on **Google Play** requires a **public HTTPS domain**, a **signed Android App Bundle (`.aab`)**, and your **Google Play Console Developer Account** ($25 one-time fee + identity verification), follow these two phases:
-
----
-
-## Phase 1: Put IronPulse on a Named Public HTTPS Server
-
-`server.py`, `Dockerfile`, and `render.yaml` are already configured for cloud hosting (`PORT`, `DATA_DIR`, and `/health`).
-
-### Option A: Render (Easiest Named HTTPS URL + Persistent Disk)
-1. Push the `gym-tracker/` folder to a GitHub repository.
-2. Sign in to [render.com](https://render.com) → **New → Blueprint** (or **Web Service**) and connect your GitHub repo.
-3. Render automatically reads `render.yaml` and deploys your app to a named HTTPS domain like:
-   `https://ironpulse-fitness.onrender.com`
-   *(You can also attach your own custom domain like `https://ironpulse.yourdomain.com` in Render's Custom Domains tab.)*
-
-### Option B: Railway / Fly.io / Any Cloud VPS (Docker)
-Run using the included `Dockerfile`:
-```bash
-docker build -t ironpulse-fitness .
-docker run -d -p 8000:8000 -v ironpulse_data:/data --name ironpulse ironpulse-fitness
-```
-Place Caddy or Nginx with HTTPS in front of port `8000` on your domain.
+Your project is pre-configured for **Vercel** (`vercel.json`, `api/index.py`, `requirements.txt`, `storage_backend.py`) plus permanent **on-device IndexedDB mobile storage** (`mobile-db.js`).
 
 ---
 
-## Phase 2: Package Signed `.aab` & Publish on Google Play Store
+## Option 1: 1-Click Deploy on Vercel (Zero Laptop Terminal Needed After Deploy)
 
-Once your named HTTPS server is live (e.g., `https://ironpulse-fitness.onrender.com`):
+1. Push this project folder (`iron-pulse-gym-workout`) to a GitHub repository.
+2. Open [vercel.com/new](https://vercel.com/new), import your GitHub repository, and click **Deploy** (leave Root Directory as `./` — Vercel reads `vercel.json` and `api/index.py` automatically).
+3. **Link a Free Cloud Database (Recommended for Syncing Across Phones & Laptops):**
+   - In your Vercel Project Dashboard, open the **Storage** tab → click **Create Database**:
+     - **Option A — Upstash Redis / Vercel KV (Zero Extra Python Deps):** Create an Upstash Redis database and connect it (`KV_REST_API_URL` + `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`).
+     - **Option B — Neon Postgres / Vercel Postgres (`pg8000` included in `requirements.txt`):** Create a Postgres database and connect it (`POSTGRES_URL` or `DATABASE_URL`).
+   - Trigger **Redeploy** once so the environment variables take effect.
+4. **Open on Your Mobile Phone:**
+   - Open your `https://<your-app>.vercel.app` URL in Chrome (Android) or Safari (iPhone).
+   - Tap **📲 Install App** (or "Add to Home Screen") to run it as a full-screen mobile app.
+   - Sign up or log in anytime, edit workouts/plans/meals/profiles from your phone — everything stores persistently in Vercel Cloud DB **and** mirrors locally in IndexedDB for offline gym sessions.
 
-### 1. Generate the Signed Android App Bundle (`.aab`) with Bubblewrap
-Install **Node.js (LTS)** and **Java JDK 17** on your PC, then run:
-```bash
-npm install -g @bubblewrap/cli
-mkdir ironpulse-android && cd ironpulse-android
-bubblewrap init --manifest https://ironpulse-fitness.onrender.com/manifest.webmanifest
-bubblewrap build
-```
-Bubblewrap will:
-- Download the Android SDK / build tools automatically if needed.
-- Ask for your package ID (use `com.ironpulse.fitness` to match `.well-known/assetlinks.json`).
-- Generate a signing keystore (keep this `.keystore` file backed up safely!) and output `app-release-bundle.aab`.
+> **Using Before Linking a Cloud DB?**
+> Even before attaching Upstash Redis or Neon Postgres, opening your Vercel URL on a mobile phone automatically activates **Permanent On-Device Mobile DB (`IndexedDB`)**, supporting multiple user accounts, workout editing, rolling snapshots, encrypted AES-256 export, and Excel/CSV export directly on your phone.
 
-### 2. Verify Domain Ownership (Remove Browser Bar in Android App)
-1. Copy the SHA-256 fingerprint printed by `bubblewrap` (or from **Google Play Console → App Integrity → App Signing**).
-2. Paste it into `.well-known/assetlinks.json` replacing `REPLACE_WITH_YOUR_PLAY_STORE_APP_SIGNING_SHA256_FINGERPRINT`.
-3. Re-deploy so `https://<your-domain>/.well-known/assetlinks.json` serves your real SHA-256 fingerprint.
+---
 
-### 3. Submit to Google Play Console
-1. Sign up / log in at [play.google.com/console](https://play.google.com/console) ($25 one-time developer fee + ID verification).
-2. Click **Create app** → upload `app-release-bundle.aab`.
-3. Under **App content → Privacy policy**, enter your live URL:
-   `https://<your-domain>/privacy.html`
-4. Upload store screenshots (you can use the `1920×1080` captures or `assets/icons/icon-512.png`), complete Google's Data Safety & Health App declaration, and submit for review.
+## Option 2: Self-Hosted Render / Docker HTTPS
+
+- **Render:** Connect GitHub repo on [render.com](https://render.com) (auto-reads `render.yaml`).
+- **Docker:**
+  ```bash
+  docker build -t ironpulse-fitness .
+  docker run -d -p 8000:8000 -v ironpulse_data:/data --name ironpulse ironpulse-fitness
+  ```
+
+---
+
+## Optional: Publish on Google Play Store (Signed `.aab`)
+
+Once your live HTTPS domain (e.g., `https://ironpulse.vercel.app`) is active:
+1. Run Bubblewrap against your live manifest:
+   ```bash
+   npm install -g @bubblewrap/cli
+   mkdir ironpulse-android && cd ironpulse-android
+   bubblewrap init --manifest https://<your-domain>/manifest.webmanifest
+   bubblewrap build
+   ```
+2. Update `.well-known/assetlinks.json` with your Play App Signing SHA-256 fingerprint, redeploy, and link `https://<your-domain>/privacy.html` in Google Play Console.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironpulse-pwa-v2';
+const CACHE_NAME = 'ironpulse-pwa-v26';
 
 const APP_SHELL = [
   '/',
@@ -7,6 +7,8 @@ const APP_SHELL = [
   '/data.js',
   '/pictorials.js',
   '/charts.js',
+  '/crypto-vault.js',
+  '/mobile-db.js',
   '/assistant.js',
   '/app.js',
   '/manifest.webmanifest',

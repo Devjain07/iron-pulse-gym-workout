@@ -1,5 +1,8 @@
 gym-records.json
 gym-records.json.tmp
+ironpulse.db
+ironpulse.db-wal
+ironpulse.db-shm
 backups/
 __pycache__/
 *.pyc

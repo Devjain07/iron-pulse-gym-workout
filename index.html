@@ -11,14 +11,54 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>Iron Pulse Gym Workout — Smart 6-Day Gym &amp; Fitness Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <canvas id="cyber-bg-canvas" aria-hidden="true"></canvas>
   <div class="cyber-grid-overlay" aria-hidden="true"></div>
+  <div class="ironpulse-transition-fog" id="ironpulse-transition-fog" aria-hidden="true"></div>
+  <div class="ironpulse-hud-rail top" aria-hidden="true">
+    <span>IRON PULSE OS // CYBER HUD v7.0</span>
+    <span>CORE BIOMETRIC TELEMETRY · 6-DAY MATRIX</span>
+    <span>SYS STATUS: NOMINAL</span>
+  </div>
+
+  <!-- Cyber HUD Boot / Login Welcome Animation Overlay -->
+  <div class="ironpulse-boot-overlay hidden" id="ironpulse-boot-overlay" role="status" aria-live="polite" title="Click anywhere to skip animation">
+    <div class="boot-scanline" aria-hidden="true"></div>
+    <div class="boot-hud-core">
+      <div class="boot-orbit-wrap" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="boot-orbit-svg">
+          <circle cx="60" cy="60" r="54" class="boot-ring-outer" />
+          <circle cx="60" cy="60" r="46" class="boot-ring-progress" id="boot-arc-ring" />
+          <circle cx="60" cy="60" r="38" class="boot-ring-inner" />
+        </svg>
+        <div class="boot-core-shield">
+          <svg viewBox="0 0 64 64" width="34" height="34" fill="none">
+            <path d="M32 6L55 13v19c0 14-10 23-23 27C19 55 9 46 9 32V13z" fill="#050508" stroke="#00f3ff" stroke-width="3.2"/>
+            <path d="M13 32h9l4.5-10 5 18 4.5-12 3 4h12" stroke="#bc13fe" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="boot-pct-row">
+        <span class="boot-eyebrow" id="boot-eyebrow">IRON PULSE OS // CYBER HUD v7.0</span>
+        <span class="boot-pct" id="boot-pct">0%</span>
+      </div>
+      <h2 class="boot-title" id="boot-title">SYSTEM INITIALIZED</h2>
+      <p class="boot-subtitle" id="boot-subtitle">Syncing biometric matrix, 6-day split &amp; WAF shield...</p>
+      <div class="boot-telemetry-grid" id="boot-telemetry-grid">
+        <span class="boot-chip" id="boot-chip-1">🛡️ WAF v7.0</span>
+        <span class="boot-chip" id="boot-chip-2">🧬 SHA-256</span>
+        <span class="boot-chip" id="boot-chip-3">🔐 AES-256</span>
+        <span class="boot-chip" id="boot-chip-4">⚡ 6-DAY OS</span>
+      </div>
+      <div class="boot-progress-track">
+        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      </div>
+      <span class="boot-skip-hint">Tap anywhere or press Esc to enter immediately</span>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
@@ -64,28 +104,32 @@
           <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
           <span>Profile</span>
         </button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-view="guide" id="tab-guide">
+        <button class="nav-tab" role="tab" aria-selected="false" data-view="guide" id="tab-guide" title="App User Guide &amp; Build-From-Scratch Developer Blueprint">
           <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-          <span>Guide</span>
+          <span>Guide &amp; Build</span>
         </button>
       </nav>
 
       <div class="topbar-actions">
         <button class="btn btn-primary btn-sm hidden" id="btn-install-pwa" title="Install Iron Pulse Gym Workout App">
-          📲 Install App
+          📲 Install
         </button>
-        <button class="btn btn-ghost btn-sm" id="btn-open-plates" title="Olympic Barbell Plate Calculator">
-          🏋️ Plates
+        <button class="btn btn-ghost btn-sm" id="btn-open-command" title="Quick Jump, Tools &amp; Exercise Search (Ctrl+K)">
+          🔍 <span class="cmd-shortcut-kbd">Ctrl+K</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-open-plates" title="Olympic Barbell Plate &amp; 1RM Calculators">
+          🏋️ Tools
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-open-monitor" title="Real-Time Server &amp; Firewall Telemetry">
-          🛡️ Monitor
+          🛡️ WAF
         </button>
         <button class="btn btn-ghost btn-sm" id="btn-watch-video" title="Watch &amp; Download App Promo Video">
-          🎬 Video
+          🎬 Tour
         </button>
+        <span class="topbar-sep" aria-hidden="true"></span>
         <button class="btn btn-ghost btn-sm sync-pill" id="btn-mobile-link" title="Mobile Direct Link &amp; Live Sync Status">
           <span id="sync-status-dot" class="sync-dot"></span>
-          <span id="sync-status-text">Mobile Sync</span>
+          <span id="sync-status-text">Sync</span>
         </button>
         <button class="profile-chip" id="header-profile-chip" title="Open your Profile &amp; Body Metrics">
           <span class="profile-avatar-sm" id="header-avatar">U</span>
@@ -97,11 +141,36 @@
         <button class="btn btn-ghost btn-sm" id="btn-theme-toggle" title="Toggle dark/light theme" aria-label="Toggle theme">
           <span id="theme-icon">☀️</span>
         </button>
-        <button class="btn btn-outline btn-sm" id="btn-open-data" title="Goals, Backup &amp; Sample Data">
+        <button class="btn btn-ghost btn-sm" id="btn-open-settings" title="Website Settings, Theme Skins, Training, AI &amp; Encryption">
+          ⚙️
+        </button>
+        <button class="btn btn-outline btn-sm pro-auth-pill" id="btn-open-auth" title="Pro Multi-User Security Login, 2FA &amp; Account Isolation">
+          <span id="auth-btn-shield">🛡️</span> <span id="auth-btn-label">Account</span>
+        </button>
+        <button class="btn btn-ghost btn-sm hidden" id="btn-vault-pill" title="Zero-Knowledge AES-256-GCM Encryption Active">
+          🔐 Vault
+        </button>
+        <button class="btn btn-primary btn-sm" id="btn-open-data" title="Goals, Backup &amp; Sample Data">
           Backup
         </button>
       </div>
     </header>
+
+    <!-- Pro Telemetry & Multi-User Command Strip -->
+    <section class="telemetry-hud-strip" id="telemetry-hud-strip" aria-label="Security session and multi-user telemetry">
+      <div class="telemetry-hud-left">
+        <span class="telemetry-live-badge" id="hud-session-pill">
+          <span class="telemetry-pulse-dot" id="hud-session-dot"></span>
+          <span id="hud-session-text">LOCAL SANDBOX // MULTI-USER READY</span>
+        </span>
+        <span class="telemetry-meta-chip" id="hud-waf-pill">IRONPULSE WAF v7.0 · PBKDF2-200K</span>
+      </div>
+      <div class="telemetry-hud-right">
+        <div id="hud-user-pills" class="telemetry-user-pills"></div>
+        <button type="button" class="btn btn-outline btn-xs hidden" id="btn-hud-lock" title="Lock workspace screen immediately">🔒 Lock</button>
+        <button type="button" class="btn btn-primary btn-xs" id="btn-hud-auth">🛡️ Security Login</button>
+      </div>
+    </section>
 
     <!-- Summary KPI Strip -->
     <section class="kpi-strip" aria-label="Weekly fitness summary">
@@ -157,10 +226,18 @@
     <main id="view-log" class="view-panel active">
       <!-- Hero Banner for Current Day -->
       <div class="hero-session-card card" id="hero-session-card">
+        <div class="hero-portal-bg" aria-hidden="true">
+          <svg viewBox="0 0 220 220" class="hero-portal-svg">
+            <circle cx="110" cy="110" r="98" class="portal-ring-1" />
+            <circle cx="110" cy="110" r="76" class="portal-ring-2" />
+            <circle cx="110" cy="110" r="52" class="portal-ring-3" />
+          </svg>
+        </div>
         <div class="hero-muscle-map-slot" id="hero-muscle-map" aria-label="Targeted muscles illustration"></div>
         <div class="hero-session-left">
           <div class="hero-eyebrow-row">
             <span class="hero-day-pill" id="hero-day-pill">Day 1</span>
+            <span class="hero-paradigm-tag">CYBER HYPERTROPHY // SPLIT</span>
             <span class="hero-muscle-tags" id="hero-muscle-tags">Chest · Upper · Fat Burn</span>
           </div>
           <h2 id="hero-day-title">Chest &amp; Triceps + Fat Burn</h2>
@@ -203,11 +280,17 @@
             <button class="btn btn-outline btn-sm" id="btn-copy-last" title="Copy weights &amp; reps from your last matching session">
               Copy Last Session
             </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-smart-gen" title="AI Adaptive Workout Builder — builds today's session from equipment, goal &amp; readiness">
+              ✨ AI Build
+            </button>
           </div>
         </div>
 
         <div class="toolbar-actions">
           <span class="status-badge" id="log-status-badge">Draft</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-focus-mode" title="Hide top summary clutter while training on gym floor">
+            🎯 Focus
+          </button>
           <button class="btn btn-primary" id="btn-complete-workout">
             ✓ Save &amp; Complete Day
           </button>
@@ -234,8 +317,30 @@
               <button class="btn btn-ghost btn-xs timer-preset" data-sec="60">60s</button>
               <button class="btn btn-ghost btn-xs timer-preset" data-sec="90">90s</button>
               <button class="btn btn-ghost btn-xs timer-preset" data-sec="120">2m</button>
+              <button type="button" class="btn btn-ghost btn-xs" data-timer-delta="-15" title="Subtract 15 seconds">−15s</button>
+              <button type="button" class="btn btn-ghost btn-xs" data-timer-delta="15" title="Add 15 seconds">+15s</button>
               <button class="btn btn-primary btn-sm" id="btn-timer-toggle">Start</button>
               <button class="btn btn-ghost btn-sm" id="btn-timer-reset">Reset</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-wake-lock" title="Keep phone screen awake while training">📱 Screen Lock</button>
+            </div>
+            <div class="timer-progress-track" aria-hidden="true">
+              <div class="timer-progress-fill" id="timer-progress-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Hands-Free Live Workout Player & Voice Rest Cues -->
+          <div class="live-player-card card" id="live-player-bar" aria-label="Hands-Free Workout Player">
+            <div class="live-player-info">
+              <span class="modal-eyebrow" id="player-status-eyebrow">🎧 HANDS-FREE PLAYER // NEXT SET READY</span>
+              <h3 id="player-next-title">Loading today's workout...</h3>
+              <p class="muted-text" id="player-next-target" style="font-size:0.84rem; margin:2px 0 0;">Tap below after completing your set to auto-log and start rest timer.</p>
+            </div>
+            <div class="live-player-actions">
+              <label class="voice-toggle-pill" title="Speak rest countdown & next set target when timer finishes">
+                <input type="checkbox" id="chk-player-voice" checked />
+                <span>🔊 Voice Cues</span>
+              </label>
+              <button type="button" class="btn btn-primary" id="btn-player-log-next">✓ Log Set &amp; Auto-Rest</button>
             </div>
           </div>
 
@@ -270,7 +375,10 @@
               </div>
 
               <div class="form-field">
-                <label class="field-label" for="input-calories">Est. Burn (kcal)</label>
+                <label class="field-label" for="input-calories">
+                  Est. Burn (kcal)
+                  <button type="button" class="btn btn-outline btn-xs inline-calc-btn" id="btn-auto-calc-burn" title="Estimate calories from your weight, completed sets &amp; cardio minutes">⚡ Auto</button>
+                </label>
                 <input type="number" step="10" min="0" max="5000" id="input-calories" class="input" placeholder="e.g. 420" />
               </div>
 
@@ -293,10 +401,42 @@
                 <label class="field-label" for="input-rpe" title="Rate of Perceived Exertion: 1 easy - 10 max effort">Effort (1-10 RPE)</label>
                 <input type="number" step="1" min="1" max="10" id="input-rpe" class="input" placeholder="e.g. 8" />
               </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-protein">
+                  Protein (g)
+                  <button type="button" class="btn btn-outline btn-xs inline-calc-btn" data-add-protein="25">+25g</button>
+                </label>
+                <input type="number" step="5" min="0" max="500" id="input-protein" class="input" placeholder="e.g. 140" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="input-food-cal">Food Intake (kcal)</label>
+                <input type="number" step="50" min="0" max="8000" id="input-food-cal" class="input" placeholder="e.g. 2000" />
+              </div>
+            </div>
+
+            <div class="meal-logger-cta-row">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-open-meals" style="flex:1;">
+                🥗 2-Sec Meal &amp; Macro Logger
+              </button>
+              <span class="muted-text" id="today-macros-summary" style="font-size:0.78rem;">0g C · 0g F</span>
             </div>
 
             <!-- Live Daily Target Progress Bars -->
             <div class="daily-targets-box" id="daily-targets-box">
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>🍗 Daily Protein Goal</span><span id="target-protein-text">0 / 135 g</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill" id="target-protein-bar" style="width:0%"></div></div>
+              </div>
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>🥗 Calorie Intake Goal</span><span id="target-kcal-in-text">0 / 2,000 kcal</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill fill-green" id="target-kcal-in-bar" style="width:0%"></div></div>
+              </div>
+              <div class="target-bar-item">
+                <div class="target-bar-head"><span>🍚 Carbs &amp; 🥑 Fats Today</span><span id="target-macro-cf-text">0g C · 0g F</span></div>
+                <div class="mini-progress-track"><div class="mini-progress-fill fill-purple" id="target-macro-cf-bar" style="width:0%"></div></div>
+              </div>
               <div class="target-bar-item">
                 <div class="target-bar-head"><span>🔥 Calorie Burn Goal</span><span id="target-burn-text">0 / 400 kcal</span></div>
                 <div class="mini-progress-track"><div class="mini-progress-fill fill-orange" id="target-burn-bar" style="width:0%"></div></div>
@@ -371,15 +511,36 @@
     <section id="view-plan" class="view-panel">
       <div class="info-callout card">
         <div>
-          <h3>How Your 6-Day Healthy Split Works</h3>
+          <h3>How Your Split Program Works</h3>
           <p class="muted-text">
-            Each muscle group gets targeted strength work plus recovery time: <strong>Chest</strong> (Mon) → <strong>Legs</strong> (Tue) → <strong>Upper Body</strong> (Wed) → <strong>Abs &amp; Weight-Loss HIIT</strong> (Thu) → <strong>Lower Body</strong> (Fri) → <strong>Full Upper + Calorie Burn</strong> (Sat) → <strong>Sunday Active Recovery</strong>. Click <strong>Customize</strong> on any card to swap exercises or adjust target sets &amp; reps.
+            Structured strength + fat burn + recovery days. Switch proven program templates anytime or click <strong>Customize</strong> on any card to swap exercises &amp; targets.
           </p>
         </div>
-        <button class="btn btn-outline btn-sm" id="btn-reset-plan">Restore Default 6-Day Plan</button>
+        <div class="program-switcher-bar">
+          <select id="plan-program-select" class="input select select-sm" aria-label="Choose training program template">
+            <option value="ironpulse-6">🔥 6-Day Iron Pulse Split (Default)</option>
+            <option value="ppl-upper-lower">⚡ 4-Day Push / Pull / Legs / Upper</option>
+            <option value="fatloss-5">🔥 5-Day Fat-Loss + Strength Hybrid</option>
+            <option value="fullbody-3">🌱 3-Day Beginner Full-Body</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-apply-program">Apply Program</button>
+          <button class="btn btn-outline btn-sm" id="btn-reset-plan">Reset Default</button>
+        </div>
       </div>
 
       <div id="plan-grid" class="plan-grid"></div>
+
+      <!-- Saved Workout Routine Library -->
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <div>
+            <h3>📚 Saved Custom Workout Routines</h3>
+            <p class="muted-text">Save any custom daily workout once and load it onto any date in 1 tap</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-today-routine">+ Save Today as Routine</button>
+        </div>
+        <div id="saved-routines-grid" class="recovery-grid"></div>
+      </div>
     </section>
 
     <!-- VIEW 3: EXERCISE LIBRARY -->
@@ -392,9 +553,15 @@
         <button class="btn btn-primary btn-sm" id="btn-open-custom-ex">+ New Custom Exercise</button>
       </div>
 
-      <div class="library-filters card">
-        <div class="filter-pills" id="library-category-pills"></div>
-        <input type="search" id="library-search" class="input search-input" placeholder="Search exercises (e.g. squat, bench, plank, HIIT)..." />
+      <div class="library-explorer-strip card">
+        <div class="library-anatomy-box">
+          <div id="library-anatomy-slot" title="Click any highlighted muscle group to filter exercises"></div>
+          <span class="muted-text" style="font-size:0.72rem; text-align:center;">Tap a muscle region on the hologram to filter</span>
+        </div>
+        <div class="library-filters-col">
+          <div class="filter-pills" id="library-category-pills"></div>
+          <input type="search" id="library-search" class="input search-input" placeholder="Search exercises (e.g. squat, bench, plank, HIIT)..." />
+        </div>
       </div>
 
       <div id="library-grid" class="library-grid"></div>
@@ -402,6 +569,38 @@
 
     <!-- VIEW 4: PROGRESS & HISTORY -->
     <section id="view-progress" class="view-panel">
+      <!-- Weekly AI Performance & Nutrition Briefing -->
+      <div class="card coach-briefing-card" id="weekly-coach-briefing-card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <div>
+            <h2>🤖 Weekly AI Performance &amp; Nutrition Briefing</h2>
+            <p class="muted-text">Real-time analysis of your 7-day tonnage trend, protein compliance &amp; bodyweight velocity</p>
+          </div>
+          <span class="kpi-pill" id="briefing-momentum-pill">Analyzing...</span>
+        </div>
+        <div class="briefing-metrics-grid">
+          <div class="recovery-card">
+            <span class="kpi-label">7-Day Volume Momentum</span>
+            <strong id="brief-vol-delta">—</strong>
+          </div>
+          <div class="recovery-card">
+            <span class="kpi-label">Avg Daily Protein</span>
+            <strong id="brief-protein-avg">—</strong>
+          </div>
+          <div class="recovery-card">
+            <span class="kpi-label">Weight Trend Velocity</span>
+            <strong id="brief-weight-rate">—</strong>
+          </div>
+          <div class="recovery-card">
+            <span class="kpi-label">Priority Muscle Focus</span>
+            <strong id="brief-focus-muscle">—</strong>
+          </div>
+        </div>
+        <div class="mobile-guide-box" id="brief-coaching-tip" style="margin-top: 10px;">
+          Complete workouts and log meals/weigh-ins to unlock personalized AI coaching adjustments.
+        </div>
+      </div>
+
       <div class="progress-grid">
         <div class="card chart-card">
           <div class="card-header">
@@ -426,6 +625,44 @@
           </div>
           <div id="volume-chart-container" class="chart-box"></div>
         </div>
+      </div>
+
+      <!-- 6-Axis Muscle Symmetry Radar + Estimated 1RM Progression -->
+      <div class="progress-grid">
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>🕸️ 6-Axis Muscle Symmetry Radar (14d)</h2>
+              <p class="muted-text">Balance across Chest, Back/Upper, Quads, Glutes/Hams, Core &amp; Cardio</p>
+            </div>
+          </div>
+          <div id="radar-chart-container" class="chart-box"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2>📈 Estimated 1-Rep Max Progression</h2>
+              <p class="muted-text">Track true peak strength gain over time (Epley / Brzycki)</p>
+            </div>
+            <select id="orm-chart-filter" class="input select select-sm" aria-label="Select strength exercise for 1RM curve">
+              <option value="bench-press">Bench Press</option>
+            </select>
+          </div>
+          <div id="orm-chart-container" class="chart-box"></div>
+        </div>
+      </div>
+
+      <!-- Waist & Body Fat % Trend -->
+      <div class="card chart-card" style="margin-bottom: 16px;">
+        <div class="card-header">
+          <div>
+            <h2>📏 Waist Circumference &amp; Body Composition Trend</h2>
+            <p class="muted-text">Log tape measurements in Profile to track true fat loss beyond scale fluctuations</p>
+          </div>
+          <span class="kpi-pill" id="meas-progress-badge">No measurements</span>
+        </div>
+        <div id="waist-chart-container" class="chart-box"></div>
       </div>
 
       <!-- 28-Day Consistency Heatmap + PRs -->
@@ -456,6 +693,58 @@
         </div>
       </div>
 
+      <!-- Weekly Muscle Group Balance & Achievement Badges -->
+      <div class="progress-secondary-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>7-Day Muscle Balance &amp; Volume</h2>
+              <p class="muted-text">Completed working sets over the past 7 days vs. optimal range</p>
+            </div>
+          </div>
+          <div id="muscle-balance-grid" class="muscle-balance-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Athlete Milestones &amp; Badges</h2>
+              <p class="muted-text">Unlocked dynamically from your completed training logs</p>
+            </div>
+          </div>
+          <div id="achievement-badges-grid" class="achievement-badges-grid"></div>
+        </div>
+      </div>
+
+      <!-- Fitbod-Style Live Muscle Recovery & Freshness Matrix -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>🔋 Live Muscle Recovery &amp; Freshness Matrix</h2>
+            <p class="muted-text">Real-time readiness estimate based on hours elapsed since each muscle group was last trained</p>
+          </div>
+        </div>
+        <div id="muscle-recovery-grid" class="recovery-grid"></div>
+      </div>
+
+      <!-- Bodyweight Strength Standards & Smart Fatigue/Deload Detector -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>🏅 Bodyweight Strength Standards &amp; Smart Deload Detector</h2>
+            <p class="muted-text">Benchmarks your Estimated 1RM lifts vs. bodyweight and checks trailing fatigue/RPE</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="kpi-pill" id="deload-readiness-badge">Fresh</span>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-apply-smart-deload" title="Apply -30% load recovery deload to today's workout">💤 Apply -30% Deload</button>
+          </div>
+        </div>
+        <div class="mobile-guide-box" id="deload-alert-box" style="margin-bottom:12px;">
+          Training readiness is healthy — keep chasing progressive overload!
+        </div>
+        <div id="strength-standards-grid" class="recovery-grid"></div>
+      </div>
+
       <!-- Full Daily History Logbook -->
       <div class="card history-card">
         <div class="card-header history-header">
@@ -468,6 +757,8 @@
               <option value="all">All Workout Days</option>
             </select>
             <input type="search" id="history-search" class="input search-input-sm" placeholder="Search notes or exercise..." />
+            <button type="button" class="btn btn-primary btn-sm" id="btn-share-card" title="Generate &amp; Download 1080×1080 Neon Workout Summary PNG Card">📸 Share Card</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-print-report" title="Print or Save Training Summary as PDF">🖨️ Print / PDF</button>
           </div>
         </div>
         <div id="history-list" class="history-list"></div>
@@ -484,8 +775,13 @@
             <div class="profile-name-row">
               <h2 id="profile-display-name">Your Fitness Profile</h2>
               <span class="kpi-pill" id="profile-goal-badge">Fat Loss &amp; 6-Day Plan</span>
+              <span class="xp-rank-pill" id="athlete-xp-badge">LVL 1 · Rookie</span>
             </div>
             <p class="muted-text" id="profile-subtitle">Fill in your height, weight, and goals below to unlock personalized BMI, BMR, and calorie targets.</p>
+            <div class="xp-progress-row">
+              <div class="mini-progress-track" style="flex:1;"><div class="mini-progress-fill" id="athlete-xp-bar" style="width: 10%"></div></div>
+              <span class="muted-text" style="font-size:0.74rem;" id="athlete-xp-text">0 XP</span>
+            </div>
           </div>
         </div>
 
@@ -646,6 +942,54 @@
           <div class="card">
             <div class="card-header">
               <div>
+                <h2>📏 Body Tape Measurements &amp; Body Fat %</h2>
+                <p class="muted-text">Track waist, chest, arms &amp; US Navy estimated Body Fat %</p>
+              </div>
+              <span class="kpi-pill" id="meas-navy-bf-badge">Navy BF%: —</span>
+            </div>
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label class="field-label" for="meas-date">Date</label>
+                <input type="date" id="meas-date" class="input" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-waist">Waist (cm)</label>
+                <input type="number" step="0.5" min="40" max="200" id="meas-waist" class="input" placeholder="e.g. 82" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-neck">Neck (cm)</label>
+                <input type="number" step="0.5" min="25" max="70" id="meas-neck" class="input" placeholder="e.g. 38" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-chest">Chest (cm)</label>
+                <input type="number" step="0.5" min="50" max="180" id="meas-chest" class="input" placeholder="e.g. 102" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-arms">Arms (cm)</label>
+                <input type="number" step="0.5" min="18" max="70" id="meas-arms" class="input" placeholder="e.g. 37" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-thighs">Thighs (cm)</label>
+                <input type="number" step="0.5" min="30" max="110" id="meas-thighs" class="input" placeholder="e.g. 58" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-hips">Hips (cm, opt.)</label>
+                <input type="number" step="0.5" min="50" max="180" id="meas-hips" class="input" placeholder="e.g. 96" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="meas-bf-custom">Manual BF% (opt.)</label>
+                <input type="number" step="0.1" min="3" max="60" id="meas-bf-custom" class="input" placeholder="Auto Navy %" />
+              </div>
+              <div class="form-field" style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-save-measurement">Save Entry</button>
+              </div>
+            </div>
+            <div id="meas-history-list" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
                 <h2>Lifetime Gym Record Summary</h2>
                 <p class="muted-text">All workouts logged across your history</p>
               </div>
@@ -739,6 +1083,178 @@
             </li>
             <li><strong>Backup &amp; Privacy:</strong> All data stays 100% private in your browser's <code>localStorage</code>. Use <strong>Backup → Export JSON</strong> regularly to save a file copy on your device.</li>
           </ul>
+        </div>
+      </div>
+
+      <!-- DEVELOPER SHOWCASE: BUILD THIS APP FROM SCRATCH -->
+      <div class="blueprint-section" id="developer-blueprint-section">
+        <div class="blueprint-hero card">
+          <div>
+            <span class="hero-day-pill">DEVELOPER BLUEPRINT // BUILD FROM SCRATCH</span>
+            <h2 style="margin-top:8px;">How Iron Pulse Gym Workout Was Built From Zero</h2>
+            <p class="muted-text" style="margin-top:4px;">
+              Built with <strong>zero external npm dependencies</strong> — pure modular HTML/CSS/ES6 JS on the frontend and hardened Python Standard Library (<code>ThreadingHTTPServer</code> + <code>IronPulseWAF/7.0</code>) on the backend. Use this section to present or teach the architecture step by step.
+            </p>
+          </div>
+          <div class="blueprint-hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-guided-tour">🎬 Start Guided Tour</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-blueprint-demo">⚡ Load Demo Data</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-blueprint-open-tools">🏋️ 1RM &amp; Plates</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-blueprint-open-waf">🛡️ Live WAF</button>
+          </div>
+        </div>
+
+        <!-- Visual Full-Stack Data-Flow Pipeline -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>🧱 Full-Stack System Architecture (Presentation Flow)</h3>
+              <p class="muted-text">Every browser interaction flows cleanly through modular layers down to atomic disk checkpoints.</p>
+            </div>
+          </div>
+          <div class="arch-flow-grid">
+            <div class="arch-node">
+              <span class="arch-badge">Layer 1 · UI &amp; PWA</span>
+              <strong>index.html + styles.css + sw.js</strong>
+              <p class="muted-text">Cyber-HUD layout, responsive mobile nav, dark/light tokens, offline Service Worker shell (<code>ironpulse-pwa-v21</code>).</p>
+            </div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 2 · Client Engines</span>
+              <strong>data.js · charts.js · pictorials.js</strong>
+              <p class="muted-text">6-day workout schema, SVG trend/volume/heatmap charts, anatomical muscle SVG maps &amp; machine form guides.</p>
+            </div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 3 · AI &amp; State</span>
+              <strong>assistant.js + app.js</strong>
+              <p class="muted-text">Aria female voice coach (ranked neural TTS), Epley 1RM &amp; plate math, optimistic <code>localStorage</code> + auto-sync.</p>
+            </div>
+            <div class="arch-node">
+              <span class="arch-badge">Layer 4 · Backend &amp; WAF</span>
+              <strong>server.py (IronPulseWAF/7.0)</strong>
+              <p class="muted-text">Rate limiting, XSS/SQLi/proto-pollution defense, atomic file writes (<code>.tmp → replace</code>), 10 rolling backups, <code>/api/monitor</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6-Step From-Scratch Build Roadmap -->
+        <div class="blueprint-phases-grid">
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 1</span>
+              <code>index.html · styles.css</code>
+            </div>
+            <h4>Design System &amp; Responsive Shell</h4>
+            <p class="muted-text">Define CSS custom properties (<code>--accent</code>, <code>--bg-glass</code>), 6 tab views, modal overlays, and mobile bottom navigation without Bootstrap or Tailwind.</p>
+            <pre class="code-snippet"><code>&lt;html lang="en" data-theme="dark"&gt;
+:root { --accent: #00f0ff; --bg: #03060f; }</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 1 (UI Shell): index.html defines 6 .view-panel tabs + modals, styled in styles.css with CSS variables for instant dark/light switching.">📋 Copy Summary</button>
+          </article>
+
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 2</span>
+              <code>data.js · app.js</code>
+            </div>
+            <h4>State Store &amp; Progressive Overload</h4>
+            <p class="muted-text">Store daily logs keyed by <code>YYYY-MM-DD</code> in <code>localStorage</code>. Compare previous sessions to power <em>Copy Last Session</em> and automatic PR detection.</p>
+            <pre class="code-snippet"><code>est1RM = weight * (1 + reps / 30); // Epley
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 2 (State Engine): app.js keys daily logs by YYYY-MM-DD in localStorage, calculates Epley 1RM PRs, and debounces background sync to server.py.">📋 Copy Summary</button>
+          </article>
+
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 3</span>
+              <code>charts.js · pictorials.js</code>
+            </div>
+            <h4>Pure-SVG Graphs &amp; Muscle Maps</h4>
+            <p class="muted-text">Generate responsive SVG polylines, bar charts, 28-day workout heatmaps, and dual anatomical muscle highlight diagrams using pure math — zero charting libraries.</p>
+            <pre class="code-snippet"><code>const x = pad + (i / (pts.length - 1)) * chartW;
+const y = pad + (1 - (val - min) / span) * chartH;</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 3 (Data Visualization): charts.js computes normalized SVG points from daily weight/volume logs without Chart.js or D3.">📋 Copy Summary</button>
+          </article>
+
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 4</span>
+              <code>assistant.js</code>
+            </div>
+            <h4>Aria AI Coach &amp; Neural Female Speech</h4>
+            <p class="muted-text">Intent router handles safety red-flags, joint swaps, macro targets, and 1RM/plate math. Web Speech API ranks female neural voices and speaks sentence by sentence.</p>
+            <pre class="code-snippet"><code>const best = voices.filter(en).sort(scoreFemaleVoice)[0];
+utter.rate = 0.96; utter.pitch = 1.07;</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 4 (Aria AI Coach): assistant.js scores English female SpeechSynthesis voices, expands fitness units (kg -> kilograms), and answers form/nutrition/plate queries.">📋 Copy Summary</button>
+          </article>
+
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 5</span>
+              <code>server.py</code>
+            </div>
+            <h4>Hardened Backend, WAF &amp; Atomic Sync</h4>
+            <p class="muted-text">Python <code>ThreadingHTTPServer</code> verifies payloads against prototype pollution &amp; traversal patterns, writes via temp-file swap, keeps 10 snapshots, and streams HD video via HTTP 206.</p>
+            <pre class="code-snippet"><code>tmp_file.write_text(payload)
+tmp_file.replace(DATA_FILE) # crash-safe atomic write</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 5 (Backend + WAF): server.py runs IronPulseWAF/7.0 with rate limiting, IP auto-ban, anti-malware scanner, CSP+COEP headers, atomic checkpoints, and /api/monitor telemetry.">📋 Copy Summary</button>
+          </article>
+
+          <article class="card phase-card">
+            <div class="phase-top">
+              <span class="step-num">Phase 6</span>
+              <code>sw.js · render.yaml</code>
+            </div>
+            <h4>Installable PWA &amp; 24×7 Cloud Deploy</h4>
+            <p class="muted-text">Serve custom icons via <code>manifest.webmanifest</code> + network-first Service Worker offline cache, then deploy via GitHub + Render or Cloudflare Tunnel HTTPS.</p>
+            <pre class="code-snippet"><code>git push -u origin main
+python server.py 8000 # + cloudflared / Render</code></pre>
+            <button type="button" class="btn btn-ghost btn-xs copy-snippet-btn" data-copy-snippet="Phase 6 (PWA & Cloud): manifest.webmanifest + sw.js enable phone home-screen install; Dockerfile & render.yaml automate cloud HTTPS deployment.">📋 Copy Summary</button>
+          </article>
+        </div>
+
+        <!-- Live Interactive API Explorer (for live presentations) -->
+        <div class="card api-explorer-card">
+          <div class="card-header">
+            <div>
+              <h3>⚡ Live Backend API Explorer (For Presentations &amp; Code Walkthroughs)</h3>
+              <p class="muted-text">Click any endpoint below during your demo to execute a real HTTP request against <code>server.py</code> and show live JSON output + response time.</p>
+            </div>
+            <div class="api-explorer-buttons">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-api-probe-ping">GET /api/ping</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-api-probe-analytics">GET /api/analytics</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-api-probe-monitor">GET /api/monitor</button>
+            </div>
+          </div>
+          <div class="api-explorer-meta" id="api-explorer-meta">Click a button above to test a live backend endpoint.</div>
+          <pre class="api-explorer-output" id="api-explorer-output">{
+  "hint": "Press GET /api/ping, GET /api/analytics, or GET /api/monitor to inspect live server responses!"
+}</pre>
+        </div>
+
+        <!-- Live Interactive Source Code & Architecture Viewer -->
+        <div class="card api-explorer-card">
+          <div class="card-header">
+            <div>
+              <h3>💻 Live Project Source Code Inspector</h3>
+              <p class="muted-text">Inspect any actual source file or sanitized backend architecture spec right inside the browser when teaching how this project is built.</p>
+            </div>
+            <div class="api-explorer-buttons">
+              <select id="blueprint-file-select" class="input select select-sm" aria-label="Choose source file to inspect">
+                <option value="BUILD-FROM-SCRATCH.md">BUILD-FROM-SCRATCH.md (Full Guide)</option>
+                <option value="app.js">app.js (State, Sync &amp; Calculators)</option>
+                <option value="assistant.js">assistant.js (Aria Voice AI)</option>
+                <option value="charts.js">charts.js (SVG Charts &amp; Trendlines)</option>
+                <option value="pictorials.js">pictorials.js (Anatomical SVGs)</option>
+                <option value="data.js">data.js (6-Day Split &amp; Exercises)</option>
+                <option value="index.html">index.html (Semantic Cyber-HUD Shell)</option>
+                <option value="styles.css">styles.css (Theme &amp; Responsive CSS)</option>
+                <option value="sw.js">sw.js (PWA Service Worker)</option>
+                <option value="/api/architecture">server.py (Sanitized WAF Spec)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-inspect-source">👁 Load File</button>
+            </div>
+          </div>
+          <div class="api-explorer-meta" id="blueprint-source-meta">Select a project file above and click Load File to walk through the code live.</div>
+          <pre class="api-explorer-output" id="blueprint-source-code">// Live project file viewer ready — great for code walkthroughs &amp; tutorials.</pre>
         </div>
       </div>
     </section>
@@ -859,9 +1375,14 @@
         <div class="backup-actions">
           <a class="btn btn-outline btn-sm" id="btn-export-csv" href="/api/export/csv" download="iron-pulse-gym-workout-records.csv">📊 Export Excel / CSV</a>
           <button class="btn btn-outline btn-sm" id="btn-export-json">⬇ Export JSON</button>
+          <button class="btn btn-outline btn-sm" id="btn-export-encrypted" title="Export password-encrypted AES-256-GCM JSON backup">🔐 Encrypted Export</button>
           <label class="btn btn-outline btn-sm file-upload-btn">
             ⬆ Import JSON
             <input type="file" id="input-import-json" accept="application/json" hidden />
+          </label>
+          <label class="btn btn-outline btn-sm file-upload-btn" title="Import workouts exported from Strong, Hevy, or Iron Pulse CSV">
+            📥 Import Strong/Hevy CSV
+            <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden />
           </label>
           <button class="btn btn-outline btn-sm" id="btn-modal-load-sample">Load 14-Day Sample Data</button>
           <button class="btn btn-ghost btn-sm danger-text" id="btn-clear-all-data">Reset All Data</button>
@@ -893,7 +1414,7 @@
         </p>
 
         <div class="form-field" style="margin-top: 12px;">
-          <label class="field-label" for="mobile-lan-url">Direct Mobile Link (Same Wi-Fi)</label>
+          <label class="field-label" id="mobile-url-label" for="mobile-lan-url">Mobile App Link (Cloud HTTPS or Same Wi-Fi)</label>
           <div style="display:flex; gap:8px;">
             <input type="text" id="mobile-lan-url" class="input" readonly value="http://localhost:8000" />
             <button class="btn btn-primary btn-sm" id="btn-copy-mobile-url">Copy</button>
@@ -901,17 +1422,17 @@
         </div>
 
         <div class="mobile-guide-box">
-          <strong>🛡️ Security &amp; Firewall Protections:</strong>
+          <strong>🛡️ Security, Storage &amp; Firewall Protections:</strong>
           <div class="report-score-pills" id="mobile-security-badges" style="margin-top:8px;">
             <span class="report-pill">Checking firewall...</span>
           </div>
         </div>
 
         <div class="mobile-guide-box">
-          <strong>How Mobile ↔ PC Sync Works:</strong>
+          <strong>How Mobile Storage &amp; Sync Works:</strong>
           <ul class="guide-list" style="margin-top:6px;">
-            <li>Every set, workout, profile edit, and weight log you save is automatically stored on the server (<code>gym-records.json</code>).</li>
-            <li>When you log a workout on your phone, your PC updates automatically (or tap <strong>↻ Sync Now</strong>).</li>
+            <li>Every set, workout, profile edit, and weight log saves permanently via <strong>Vercel Cloud DB</strong> (Upstash Redis / Neon Postgres) or your phone's <strong>IndexedDB</strong> storage — no laptop terminal needed.</li>
+            <li>Sign in with your account on any phone or desktop to sync workouts, meal presets, and snapshots seamlessly.</li>
             <li><strong>Add to Home Screen:</strong> Open the link on your phone browser and tap <em>Share → Add to Home Screen</em> (iOS) or <em>Menu → Install App / Add to Home Screen</em> (Android).</li>
             <li><strong>Access Outside Home Wi-Fi:</strong> Run a secure tunnel like Cloudflare Tunnel (<code>cloudflared tunnel --url http://localhost:8000</code>) or Tailscale on your PC to get an HTTPS link usable anywhere.</li>
           </ul>
@@ -962,34 +1483,6 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation Bar (shown on mobile screens <= 768px) -->
-  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
-    <button class="nav-tab active" data-view="log">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
-      <span>Log</span>
-    </button>
-    <button class="nav-tab" data-view="plan">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      <span>Plan</span>
-    </button>
-    <button class="nav-tab" data-view="library">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-      <span>Library</span>
-    </button>
-    <button class="nav-tab" data-view="progress">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-      <span>Progress</span>
-    </button>
-    <button class="nav-tab" data-view="profile">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-      <span>Profile</span>
-    </button>
-    <button class="nav-tab" data-view="guide">
-      <svg viewBox="0 0 24 24" class="nav-ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-      <span>Guide</span>
-    </button>
-  </nav>
-
   <!-- MODAL: App Showcase Promo Video -->
   <div class="modal-backdrop hidden" id="modal-video" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
     <div class="modal modal-guide">
@@ -1001,7 +1494,7 @@
         <button class="btn btn-ghost btn-icon" data-close-modal="modal-video" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <video id="app-promo-video" controls playsinline preload="metadata" style="width:100%; border-radius:10px; border:1px solid var(--border); background:#03060f;">
+        <video id="app-promo-video" controls playsinline preload="none" style="width:100%; border-radius:10px; border:1px solid var(--border); background:#03060f;">
           <source src="IronPulse-App-Showcase.mp4" type="video/mp4" />
         </video>
         <p class="muted-text" style="margin-top:10px;">
@@ -1015,41 +1508,92 @@
     </div>
   </div>
 
-  <!-- MODAL: Olympic Barbell Plate Calculator -->
+  <!-- MODAL: Olympic Barbell Plate & 1RM Strength Calculators -->
   <div class="modal-backdrop hidden" id="modal-plates" role="dialog" aria-modal="true" aria-labelledby="plates-modal-title">
-    <div class="modal modal-sm">
+    <div class="modal modal-guide">
       <div class="modal-header">
         <div>
-          <span class="modal-eyebrow">GYM UTILITY // BARBELL MATH</span>
-          <h3 id="plates-modal-title">🏋️ Olympic Plate Calculator</h3>
+          <span class="modal-eyebrow">GYM UTILITIES // PLATES &amp; 1RM ZONES</span>
+          <h3 id="plates-modal-title">🏋️ Gym Barbell &amp; 1RM Calculators</h3>
         </div>
         <button class="btn btn-ghost btn-icon" data-close-modal="modal-plates" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <div class="form-grid-2">
-          <div class="form-field">
-            <label class="field-label" for="plate-calc-target">Target Lift Weight</label>
-            <input type="number" step="2.5" min="15" id="plate-calc-target" class="input" value="60" />
+        <div class="tool-tabs-row" role="tablist" aria-label="Calculator tabs">
+          <button type="button" class="filter-pill active" id="tab-calc-plates" data-calc-tab="plates">💿 Plate Loader</button>
+          <button type="button" class="filter-pill" id="tab-calc-1rm" data-calc-tab="1rm">📈 1RM &amp; Training Zones</button>
+          <button type="button" class="filter-pill" id="tab-calc-pacer" data-calc-tab="pacer">🫁 Breathing &amp; Tempo</button>
+        </div>
+
+        <div id="calc-panel-plates">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="plate-calc-target">Target Lift Weight</label>
+              <input type="number" step="2.5" min="15" id="plate-calc-target" class="input" value="60" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="plate-calc-bar">Barbell Weight</label>
+              <select id="plate-calc-bar" class="input">
+                <option value="20" selected>20 kg (Olympic Men's)</option>
+                <option value="15">15 kg (Women's / Technique)</option>
+                <option value="45">45 lbs (Olympic Bar)</option>
+                <option value="35">35 lbs (Light Bar)</option>
+              </select>
+            </div>
           </div>
-          <div class="form-field">
-            <label class="field-label" for="plate-calc-bar">Barbell Weight</label>
-            <select id="plate-calc-bar" class="input">
-              <option value="20" selected>20 kg (Olympic Men's)</option>
-              <option value="15">15 kg (Women's / Technique)</option>
-              <option value="45">45 lbs (Olympic Bar)</option>
-              <option value="35">35 lbs (Light Bar)</option>
-            </select>
+          <div class="plate-preset-row" id="plate-preset-row">
+            <button type="button" class="filter-pill" data-plate-val="40">40 kg</button>
+            <button type="button" class="filter-pill" data-plate-val="60">60 kg</button>
+            <button type="button" class="filter-pill" data-plate-val="80">80 kg</button>
+            <button type="button" class="filter-pill" data-plate-val="100">100 kg</button>
+            <button type="button" class="filter-pill" data-plate-val="120">120 kg</button>
+          </div>
+          <div class="plate-barbell-stage" id="plate-calc-visual" aria-live="polite"></div>
+          <div class="mobile-guide-box" id="plate-calc-result"></div>
+        </div>
+
+        <div id="calc-panel-1rm" class="hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="orm-calc-weight">Weight Lifted (<span class="unit-text">kg</span>)</label>
+              <input type="number" step="2.5" min="5" id="orm-calc-weight" class="input" value="70" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="orm-calc-reps">Clean Reps Performed (1–20)</label>
+              <input type="number" step="1" min="1" max="20" id="orm-calc-reps" class="input" value="6" />
+            </div>
+          </div>
+          <div class="mobile-guide-box" id="orm-calc-summary" style="margin-top:12px;"></div>
+          <div class="orm-zones-grid" id="orm-zones-grid"></div>
+        </div>
+
+        <div id="calc-panel-pacer" class="hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="cadence-mode-select">Cadence Protocol</label>
+              <select id="cadence-mode-select" class="input select">
+                <option value="box">🫁 Box Breathing (4-4-4-4 Recovery)</option>
+                <option value="tempo">🏋️ Hypertrophy Rep Tempo (3-1-1 Control)</option>
+                <option value="calm">🧘 Post-Workout Cooldown (4-2-6 Relax)</option>
+              </select>
+            </div>
+            <div class="form-field" style="justify-content:flex-end;">
+              <label class="settings-toggle-row" style="margin-top:18px; padding:7px 10px;">
+                <div><strong>Audio Beat Cue</strong></div>
+                <input type="checkbox" id="cadence-sound-chk" checked />
+              </label>
+            </div>
+          </div>
+          <div class="cadence-stage">
+            <div class="cadence-orb" id="cadence-orb">
+              <strong id="cadence-phase-label">READY</strong>
+              <span id="cadence-count-label">—</span>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-cadence-toggle">▶ Start Pacer</button>
           </div>
         </div>
-        <div class="plate-preset-row" id="plate-preset-row">
-          <button type="button" class="filter-pill" data-plate-val="40">40 kg</button>
-          <button type="button" class="filter-pill" data-plate-val="60">60 kg</button>
-          <button type="button" class="filter-pill" data-plate-val="80">80 kg</button>
-          <button type="button" class="filter-pill" data-plate-val="100">100 kg</button>
-          <button type="button" class="filter-pill" data-plate-val="120">120 kg</button>
-        </div>
-        <div class="plate-barbell-stage" id="plate-calc-visual" aria-live="polite"></div>
-        <div class="mobile-guide-box" id="plate-calc-result"></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-primary btn-sm" data-close-modal="modal-plates">Done</button>
@@ -1062,7 +1606,7 @@
     <div class="modal modal-guide">
       <div class="modal-header">
         <div>
-          <span class="modal-eyebrow">LIVE TELEMETRY // IRONPULSE WAF v4.0</span>
+          <span class="modal-eyebrow">LIVE TELEMETRY // IRONPULSE WAF v7.0</span>
           <h3 id="monitor-modal-title">🛡️ Real-Time Server &amp; Firewall Monitor</h3>
         </div>
         <button class="btn btn-ghost btn-icon" data-close-modal="modal-monitor" aria-label="Close">✕</button>
@@ -1102,16 +1646,19 @@
           </div>
         </div>
 
+        <div class="mobile-guide-box hidden" id="mon-audit-result" style="margin-top:10px;"></div>
+
         <h4 class="sub-heading" style="margin-top:14px;">Recent Security &amp; Rate-Limit Events</h4>
         <div class="monitor-events-list" id="mon-events-list">
           <p class="muted-text">No security blocks recorded — all traffic normal.</p>
         </div>
 
         <div class="pro-tip-callout" style="margin-top:12px;">
-          <strong>Security Transparency:</strong> Built-in IronPulseWAF/4.0 blocks path traversal, XSS/SQLi probes, prototype pollution, and excessive bursts automatically. Third-party web trust seals (such as McAfee/TrustedSite or Google Safe Browsing) only certify live public domains after external portal registration.
+          <strong>Security Transparency:</strong> Built-in <code>IronPulseWAF/7.0</code> enforces SHA-256 file tamper monitoring, web-root &amp; payload anti-malware scanning, HTTP smuggling &amp; Unicode double-decode filtering, auth brute-force account lockouts, Anti-Slowloris socket timeouts, CSRF Origin checks, XSS/SQLi &amp; scanner blocking, prototype-pollution filtering, strict CSP + COEP + CORP, and IP auto-banning. Third-party web trust seals (such as McAfee/TrustedSite or Google Safe Browsing) only certify live public domains after external portal registration.
         </div>
       </div>
       <div class="modal-footer">
+        <button class="btn btn-outline btn-sm" id="btn-monitor-self-check">🧪 Run Integrity &amp; Virus Scan</button>
         <button class="btn btn-outline btn-sm" id="btn-monitor-refresh">↻ Refresh Live</button>
         <button class="btn btn-primary btn-sm" data-close-modal="modal-monitor">Close</button>
       </div>
@@ -1167,12 +1714,736 @@
     </div>
   </aside>
 
+  <!-- Guided Live Presentation Tour Overlay Bar -->
+  <div class="presentation-tour-bar hidden" id="presentation-tour-bar" role="region" aria-label="Guided Live Presentation Tour">
+    <div class="tour-bar-info">
+      <span class="arch-badge" id="tour-step-badge">Step 1 / 6</span>
+      <strong id="tour-step-title">Daily Workout Logger</strong>
+      <p class="muted-text" id="tour-step-desc">Log sets, weights, reps, rest timers, and daily weight-loss metrics.</p>
+    </div>
+    <div class="tour-bar-actions">
+      <button type="button" class="btn btn-ghost btn-xs" id="btn-tour-prev">◀ Prev</button>
+      <button type="button" class="btn btn-outline btn-xs" id="btn-tour-speak">🔊 Narrate</button>
+      <button type="button" class="btn btn-primary btn-xs" id="btn-tour-next">Next ▶</button>
+      <button type="button" class="btn btn-ghost btn-xs" id="btn-tour-exit">✕ End</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Website Control Center (Settings, Theme Model, Formula Model, AI Voice & Sync) -->
+  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">CONTROL CENTER // IRON PULSE OS SETTINGS</span>
+          <h3 id="settings-modal-title">⚙️ Website Settings &amp; Engine Models</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-settings" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tool-tabs-row settings-tabs-row" role="tablist" aria-label="Settings categories">
+          <button type="button" class="filter-pill active" id="tab-set-ui" data-set-tab="ui">🎨 Appearance &amp; UI</button>
+          <button type="button" class="filter-pill" id="tab-set-training" data-set-tab="training">🏋️ Training Model</button>
+          <button type="button" class="filter-pill" id="tab-set-ai" data-set-tab="ai">👩‍⚕️ Aria AI &amp; Voice</button>
+          <button type="button" class="filter-pill" id="tab-set-sync" data-set-tab="sync">🔐 Sync &amp; Security</button>
+        </div>
+
+        <!-- Panel 1: Appearance & UI -->
+        <div id="settings-panel-ui" class="settings-panel">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="set-theme">Color Mode</label>
+              <select id="set-theme" class="input select">
+                <option value="dark">Dark Cyber-HUD</option>
+                <option value="light">Light Studio Pro</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-density">Interface Density</label>
+              <select id="set-density" class="input select">
+                <option value="comfortable">Comfortable (Default)</option>
+                <option value="compact">Compact Pro (More Data on Screen)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-top: 12px;">
+            <span class="field-label">HUD Accent Color Skin</span>
+            <div class="accent-swatch-grid" id="set-accent-swatches">
+              <button type="button" class="accent-swatch-btn active" data-accent-choice="cyan">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#00f0ff,#8b5cf6);"></span>
+                <span>Cyan Pulse</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-choice="emerald">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#10b981,#06b6d4);"></span>
+                <span>Emerald Bio</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-choice="crimson">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#fb7185,#f97316);"></span>
+                <span>Crimson Beast</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-choice="gold">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#f59e0b,#a855f7);"></span>
+                <span>Royal Gold</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-toggle-stack" style="margin-top: 14px;">
+            <label class="settings-toggle-row">
+              <div>
+                <strong>Live Cyber Particle Background</strong>
+                <span class="muted-text">Turn off for Battery Saver mode on older phones</span>
+              </div>
+              <input type="checkbox" id="set-bg-particles" checked />
+            </label>
+            <label class="settings-toggle-row">
+              <div>
+                <strong>Floating "Ask Aria AI" Quick Button</strong>
+                <span class="muted-text">Display floating launcher in bottom-right corner</span>
+              </div>
+              <input type="checkbox" id="set-fab-visible" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- Panel 2: Training & Mathematical Models -->
+        <div id="settings-panel-training" class="settings-panel hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="set-unit">Global Weight Unit</label>
+              <select id="set-unit" class="input select">
+                <option value="kg">Kilograms (kg)</option>
+                <option value="lbs">Pounds (lbs)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-weight-step">+ / − Stepper Increment</label>
+              <select id="set-weight-step" class="input select">
+                <option value="1.25">Fine Micro-Load (1.25 kg / 2.5 lbs)</option>
+                <option value="2.5">Standard Plate Jump (2.5 kg / 5 lbs)</option>
+                <option value="5">Big Compound Jump (5 kg / 10 lbs)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-orm-formula">1-Rep Max Calculation Model</label>
+              <select id="set-orm-formula" class="input select">
+                <option value="epley">Epley Model — W × (1 + R/30)</option>
+                <option value="brzycki">Brzycki Model — W × 36 / (37 − R)</option>
+                <option value="lombardi">Lombardi Model — W × R^0.10</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-default-bar">Default Olympic Barbell</label>
+              <select id="set-default-bar" class="input select">
+                <option value="20">20 kg (Olympic Standard)</option>
+                <option value="15">15 kg (Technique / Women's Bar)</option>
+                <option value="45">45 lbs (US Olympic Bar)</option>
+                <option value="35">35 lbs (Light Bar)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-default-rest">Default Rest Timer Duration</label>
+              <select id="set-default-rest" class="input select">
+                <option value="45">45 seconds (Fat-Burn / Circuit)</option>
+                <option value="60">60 seconds (Hypertrophy)</option>
+                <option value="90">90 seconds (Balanced Strength)</option>
+                <option value="120">120 seconds (Heavy Compounds)</option>
+                <option value="180">180 seconds (Max Effort / Squat)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-toggle-stack" style="margin-top: 14px;">
+            <label class="settings-toggle-row">
+              <div>
+                <strong>Auto-Start Rest Timer When Marking Set ✓</strong>
+                <span class="muted-text">Automatically triggers rest countdown every time you finish a set</span>
+              </div>
+              <input type="checkbox" id="set-auto-rest" />
+            </label>
+            <label class="settings-toggle-row">
+              <div>
+                <strong>Rest Timer Audio Alert Chime</strong>
+                <span class="muted-text">Play pleasant dual-tone bell when rest finishes</span>
+              </div>
+              <input type="checkbox" id="set-timer-sound" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- Panel 3: Aria AI Coach & Speech Model -->
+        <div id="settings-panel-ai" class="settings-panel hidden">
+          <div class="form-field">
+            <label class="field-label" for="set-coach-persona">Aria Coaching Style Model</label>
+            <select id="set-coach-persona" class="input select">
+              <option value="friendly">Motivating Coach (Warm &amp; Encouraging)</option>
+              <option value="pro">Pro Strength Analyst (Focused &amp; Technical)</option>
+              <option value="clinical">Concise Wellness (Short Clinical Facts)</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 12px;">
+            <div class="form-field">
+              <label class="field-label" for="set-voice-rate">Voice Speaking Speed (<strong id="set-voice-rate-val">0.96x</strong>)</label>
+              <input type="range" id="set-voice-rate" min="0.80" max="1.20" step="0.02" value="0.96" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-voice-pitch">Female Voice Tone Pitch (<strong id="set-voice-pitch-val">1.07</strong>)</label>
+              <input type="range" id="set-voice-pitch" min="0.92" max="1.18" step="0.01" value="1.07" />
+            </div>
+          </div>
+
+          <div style="margin-top: 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span class="muted-text" style="font-size:0.8rem;">Tip: Select your preferred female system voice inside the Aria AI drawer anytime.</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-test-aria-voice">🔊 Test Aria Voice Now</button>
+          </div>
+        </div>
+
+        <!-- Panel 4: Sync & Server Security -->
+        <div id="settings-panel-sync" class="settings-panel hidden">
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label class="field-label" for="set-server-pin">Optional Server Access PIN (<code>X-IronPulse-Pin</code>)</label>
+              <input type="password" id="set-server-pin" class="input" placeholder="Leave blank unless IRONPULSE_PIN is set" autocomplete="off" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-auto-sync">Background Cloud/LAN Auto-Sync</label>
+              <select id="set-auto-sync" class="input select">
+                <option value="on">Active (Auto-Sync every 15s)</option>
+                <option value="manual">Manual Sync Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="mobile-guide-box" style="margin-top:12px;">
+            <strong>About Server Access PIN:</strong> If you start <code>server.py</code> with <code>IRONPULSE_PIN</code> set on your server, entering the same PIN here unlocks live sync and telemetry for this browser session cleanly without hardcoding secrets in code.
+          </div>
+
+          <hr class="divider" />
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <strong>🔐 Zero-Knowledge Data Encryption (AES-256-GCM · PBKDF2 600k)</strong>
+            <span class="status-badge" id="vault-status-badge">Standard Mode</span>
+          </div>
+          <p class="muted-text" style="font-size:0.78rem; margin-top:4px;">
+            Encrypts your profile, logs &amp; workouts inside your browser before saving to <code>localStorage</code> or syncing to the server. Even the server stores only unreadable ciphertext.
+          </p>
+          <div class="form-grid-2" style="margin-top:10px;">
+            <div class="form-field">
+              <label class="field-label" for="set-vault-passphrase">Vault Encryption Passphrase</label>
+              <input type="password" id="set-vault-passphrase" class="input" placeholder="Min 4 characters (e.g. secret gym phrase)" autocomplete="new-password" />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="set-vault-passphrase-confirm">Confirm Passphrase</label>
+              <input type="password" id="set-vault-passphrase-confirm" class="input" placeholder="Re-enter passphrase" autocomplete="new-password" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-enable-encryption">🔒 Enable / Rotate AES-256 Encryption</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="btn-disable-encryption">🔓 Turn Off Encryption</button>
+          </div>
+          <p class="muted-text" style="font-size:0.74rem; margin-top:6px;">
+            <strong>Zero-Knowledge Warning:</strong> Your passphrase is never sent to or stored on any server. If you forget it, encrypted records cannot be recovered.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-settings">↺ Reset Defaults</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-settings">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-save-settings">✓ Save &amp; Apply Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Command Palette (Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="modal-command" role="dialog" aria-modal="true" aria-labelledby="command-modal-title">
+    <div class="modal command-modal">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">QUICK COMMAND // CTRL + K</span>
+          <h3 id="command-modal-title">🔍 Quick Jump, Tools &amp; Exercises</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-command" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="search" id="command-search-input" class="input" placeholder="Type a view, tool, setting, or exercise (e.g. Bench, 1RM, WAF, Settings)..." autocomplete="off" />
+        <div id="command-results-list" class="command-results-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI Adaptive Workout Synthesizer -->
+  <div class="modal-backdrop hidden" id="modal-smart-gen" role="dialog" aria-modal="true" aria-labelledby="smart-gen-title">
+    <div class="modal modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">ADAPTIVE ENGINE // AI WORKOUT SYNTHESIZER</span>
+          <h3 id="smart-gen-title">✨ Build Custom Workout From Equipment &amp; Readiness</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-smart-gen" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label class="field-label" for="gen-equipment">Available Equipment</label>
+            <select id="gen-equipment" class="input select">
+              <option value="full">Full Commercial Gym (All Machines &amp; Bars)</option>
+              <option value="dumbbells">Dumbbells &amp; Bodyweight Only</option>
+              <option value="bodyweight">Home / Bodyweight (Zero Gear)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="gen-focus">Today's Training Focus</label>
+            <select id="gen-focus" class="input select">
+              <option value="strength">Strength &amp; Progressive Overload</option>
+              <option value="hypertrophy">Muscle Hypertrophy &amp; Tone</option>
+              <option value="fatloss">Fat-Loss Circuit + HIIT Finisher</option>
+              <option value="upper">Upper Body + Core Sculpt</option>
+              <option value="lower">Lower Body, Glutes &amp; Legs</option>
+              <option value="recovery">Joint-Friendly Active Recovery</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="gen-duration">Time Available</label>
+            <select id="gen-duration" class="input select">
+              <option value="25">25 min (Express — 4 Exercises)</option>
+              <option value="45" selected>45 min (Balanced — 5 Exercises)</option>
+              <option value="65">65+ min (Full Power — 6 Exercises)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="gen-readiness">Daily Energy / Soreness Readiness</label>
+            <select id="gen-readiness" class="input select">
+              <option value="fresh">100% Fresh &amp; Ready (+5% Overload)</option>
+              <option value="normal" selected>Normal Training Energy</option>
+              <option value="sore">Sore / Low Sleep (Smart -20% Deload)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mobile-guide-box" id="smart-gen-preview" style="margin-top:12px;">
+          Choose your equipment, goal, time, and readiness — click <strong>✨ Generate &amp; Load</strong> to synthesize today's workout automatically.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-smart-gen">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-run-smart-gen">✨ Generate &amp; Load Today's Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 2-Second Food & Macro Logger + Saved Presets -->
+  <div class="modal-backdrop hidden" id="modal-meals" role="dialog" aria-modal="true" aria-labelledby="meals-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">NUTRITION ENGINE // 2-SECOND MACRO LOGGER</span>
+          <h3 id="meals-modal-title">🥗 Daily Food, Macros &amp; 1-Tap Meal Presets</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-meals" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="meal-macro-strip">
+          <div class="meal-macro-stat">
+            <span>Calories</span>
+            <strong id="meal-total-kcal">0 kcal</strong>
+          </div>
+          <div class="meal-macro-stat">
+            <span>Protein</span>
+            <strong id="meal-total-protein">0 g</strong>
+          </div>
+          <div class="meal-macro-stat">
+            <span>Carbs</span>
+            <strong id="meal-total-carbs">0 g</strong>
+          </div>
+          <div class="meal-macro-stat">
+            <span>Fats</span>
+            <strong id="meal-total-fats">0 g</strong>
+          </div>
+        </div>
+
+        <h4 class="sub-heading" style="margin-top:14px;">★ 1-Tap Favorite Meal Combos</h4>
+        <div id="meal-saved-presets" class="meal-presets-row"></div>
+
+        <div class="meal-two-col" style="margin-top:14px;">
+          <div>
+            <h4 class="sub-heading">Quick Search Database (Tap to Add)</h4>
+            <input type="text" id="meal-search-input" class="input" placeholder="Search chicken, paneer, eggs, oats, whey, rice..." style="margin-bottom:8px;" />
+            <div id="meal-food-results" class="meal-food-results"></div>
+
+            <div class="meal-custom-box">
+              <span class="field-label">Custom Food Entry</span>
+              <div class="meal-custom-grid">
+                <input type="text" id="meal-custom-name" class="input" placeholder="Food name (e.g. Grilled wrap)" />
+                <input type="number" id="meal-custom-kcal" class="input" placeholder="kcal" min="0" max="4000" />
+                <input type="number" id="meal-custom-protein" class="input" placeholder="P (g)" min="0" max="300" />
+                <input type="number" id="meal-custom-carbs" class="input" placeholder="C (g)" min="0" max="500" />
+                <input type="number" id="meal-custom-fats" class="input" placeholder="F (g)" min="0" max="200" />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-meal-add-custom">+ Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <h4 class="sub-heading" style="margin:0;">Logged Foods (<span id="meal-today-count">0</span>)</h4>
+              <button type="button" class="btn btn-outline btn-xs" id="btn-save-meal-preset">★ Save Day as 1-Tap Preset</button>
+            </div>
+            <div id="meal-today-list" class="meal-today-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm danger-text" id="btn-meal-clear-today">Clear Meals</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modal-meals">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Pro Multi-User SQLite Security Login & Account Center -->
+  <div class="modal-backdrop hidden" id="modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal modal-pro-auth">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">SQLITE WAL // PBKDF2-200K + TOTP 2FA // ZERO-MIX ISOLATION</span>
+          <h3 id="auth-modal-title">🛡️ Pro Multi-User Security Center</h3>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-close-modal="modal-auth" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="auth-accounts-quick-bar" class="pro-auth-directory">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="field-label" style="margin:0;">Multi-User Profiles (Tap to switch / sign in anytime)</span>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-auth-dir-add">+ Add User</button>
+          </div>
+          <div id="auth-accounts-list" class="pro-account-grid"></div>
+        </div>
+
+        <div id="auth-recovery-reveal" class="pro-recovery-banner hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>🔑 Save Your One-Time Recovery Key</strong>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-dismiss-recovery-reveal">✕</button>
+          </div>
+          <p class="muted-text" style="font-size:0.78rem; margin:4px 0 8px;">
+            Store this offline — if you ever forget your secret, this key restores your account &amp; all workout data safely:
+          </p>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <code id="auth-recovery-code-text" class="pro-recovery-code">IPGW-XXXX-XXXX-XXXX</code>
+            <button type="button" class="btn btn-primary btn-xs" id="btn-copy-recovery-key">📋 Copy</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-download-recovery-kit">⬇ Kit (.txt)</button>
+          </div>
+        </div>
+
+        <div id="auth-logged-out-panel">
+          <div class="mode-switch-row" style="display:flex; gap:8px; margin-bottom:14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="tab-auth-login" style="flex:1;">Log In</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tab-auth-register" style="flex:1;">Sign Up New User</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tab-auth-recover" style="flex:1;">🔑 Recover</button>
+          </div>
+
+          <div id="auth-credentials-wrap">
+            <div class="form-field">
+              <label class="field-label" for="auth-username">Username (3–32 chars: letters, numbers, _, ., -)</label>
+              <input type="text" id="auth-username" class="input" placeholder="e.g. dev_jain" autocomplete="username" />
+            </div>
+            <div class="form-field hidden" id="auth-display-name-wrap" style="margin-top:10px;">
+              <label class="field-label" for="auth-display-name">Display Name (optional)</label>
+              <input type="text" id="auth-display-name" class="input" placeholder="e.g. Dev Jain" autocomplete="name" />
+            </div>
+            <div class="form-field hidden" id="auth-pw-mode-row" style="margin-top:10px;">
+              <span class="field-label">Security Credential Type</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-primary btn-xs" id="btn-pwmode-pin" style="flex:1;">🔢 Quick Numeric PIN (4–12 digits)</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-pwmode-passphrase" style="flex:1;">🔐 Pro Passphrase (8–64 chars + symbols)</button>
+              </div>
+            </div>
+            <div class="form-field" style="margin-top:10px;">
+              <label class="field-label" id="auth-password-label" for="auth-password">Numeric Passcode or Pro Passphrase</label>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="password" id="auth-password" class="input" maxlength="64" placeholder="Enter your PIN or passphrase..." autocomplete="current-password" />
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-auth-pw" title="Show/Hide Credential" aria-label="Show or hide password">👁️</button>
+              </div>
+              <div id="auth-pw-strength-wrap" class="pw-strength-wrap hidden">
+                <div class="pw-strength-track"><div id="auth-pw-strength-bar" class="pw-strength-bar"></div></div>
+                <span id="auth-pw-strength-label" class="muted-text" style="font-size:0.74rem;">Passcode strength: Basic</span>
+              </div>
+            </div>
+            <div class="form-field hidden" id="auth-login-2fa-wrap" style="margin-top:10px;">
+              <label class="field-label" for="auth-login-totp">🛡️ 6-Digit 2FA Authenticator Code</label>
+              <input type="text" id="auth-login-totp" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit code from Authenticator App" autocomplete="one-time-code" />
+            </div>
+          </div>
+
+          <div id="auth-recover-wrap" class="hidden">
+            <div class="form-field">
+              <label class="field-label" for="auth-recover-username">Account Username</label>
+              <input type="text" id="auth-recover-username" class="input" placeholder="Username to recover" />
+            </div>
+            <div class="form-field" style="margin-top:8px;">
+              <label class="field-label" for="auth-recover-key">One-Time Recovery Key</label>
+              <input type="text" id="auth-recover-key" class="input" placeholder="IPGW-XXXX-XXXX-XXXX" />
+            </div>
+            <div class="form-field" style="margin-top:8px;">
+              <label class="field-label" for="auth-recover-newpw">New Passcode (4–12 digits) or Pro Passphrase (8+ chars)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="password" id="auth-recover-newpw" class="input" maxlength="64" placeholder="New secret..." />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-auth-recover-submit">🔓 Reset &amp; Sign In</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="auth-error-msg" class="danger-text hidden" style="font-size:0.82rem; margin-top:8px;"></p>
+          <p class="muted-text" style="font-size:0.78rem; margin-top:10px;">
+            Every user gets isolated SQLite WAL storage, 200,000-round PBKDF2-SHA256 hashing, HttpOnly SameSite=Strict sessions, brute-force lockouts &amp; optional 2FA + AES-256 Vault.
+          </p>
+        </div>
+
+        <div id="auth-logged-in-panel" class="hidden">
+          <div class="pro-user-hero">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div id="auth-user-avatar" class="pro-avatar-badge">A</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:700; font-size:1.02rem;" id="auth-signed-in-name">User</span>
+                  <span class="report-pill" id="auth-role-badge">ATHLETE</span>
+                  <span class="report-pill completed" id="auth-security-score-badge">🛡️ PBKDF2-200K</span>
+                </div>
+                <div class="muted-text" style="font-size:0.82rem;" id="auth-signed-in-username">@username</div>
+                <div class="muted-text" style="font-size:0.72rem;" id="auth-total-users">1 user</div>
+              </div>
+            </div>
+            <div class="pro-score-ring-box" title="Live Account Security Score">
+              <svg viewBox="0 0 60 60" class="pro-score-svg">
+                <circle cx="30" cy="30" r="24" class="pro-score-track"></circle>
+                <circle cx="30" cy="30" r="24" class="pro-score-arc" id="auth-score-ring-arc" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+              </svg>
+              <span class="pro-score-pct" id="auth-score-ring-pct">50%</span>
+            </div>
+          </div>
+
+          <div class="pro-auth-subtabs">
+            <button type="button" class="filter-pill active" id="tab-auth-sec-switch" data-auth-sec-tab="switch">⇄ Switch &amp; Vault</button>
+            <button type="button" class="filter-pill" id="tab-auth-sec-mfa" data-auth-sec-tab="mfa">🛡️ 2FA &amp; Lock</button>
+            <button type="button" class="filter-pill" id="tab-auth-sec-sessions" data-auth-sec-tab="sessions">💻 Sessions &amp; Admin</button>
+          </div>
+
+          <!-- Sub-panel 1: Switch User & Data Safety -->
+          <div id="auth-sec-panel-switch">
+            <div id="auth-switch-panel" class="mobile-guide-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:0.86rem;">⇄ Quick Switch User Account</strong>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-auth-add-new">+ New User</button>
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="auth-switch-username">Target Username</label>
+                <input type="text" id="auth-switch-username" class="input" placeholder="Tap a user chip above or type username" />
+              </div>
+              <div class="form-field" style="margin-top:8px;">
+                <label class="field-label" for="auth-switch-password">Numeric Passcode or Pro Passphrase</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="password" id="auth-switch-password" class="input" maxlength="64" placeholder="Enter target user's secret..." />
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-auth-switch-submit">⇄ Switch</button>
+                </div>
+              </div>
+              <div class="form-field hidden" id="auth-switch-totp-wrap" style="margin-top:8px;">
+                <label class="field-label" for="auth-switch-totp">🛡️ Target Account 6-Digit 2FA Code</label>
+                <input type="text" id="auth-switch-totp" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit 2FA code" />
+              </div>
+              <p id="auth-switch-error" class="danger-text hidden" style="font-size:0.8rem; margin-top:6px;"></p>
+            </div>
+
+            <div class="mobile-guide-box" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:0.84rem;">💾 Isolated Account Data Safety</strong>
+                <div class="muted-text" style="font-size:0.76rem;" id="auth-backup-status">Auto-flushed &amp; checkpointed before every switch</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-xs" id="btn-auth-snapshot-now">💾 Save Snapshot</button>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-auth-lock-now">🔒 Lock Screen</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: 2FA, Recovery Key, Change Passcode & Auto-Lock -->
+          <div id="auth-sec-panel-mfa" class="hidden">
+            <div class="mobile-guide-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:0.86rem;">📱 Two-Factor Authenticator (RFC 6238 TOTP)</strong>
+                <span class="report-pill" id="auth-2fa-status-pill">OFF</span>
+              </div>
+              <div id="auth-2fa-off-box">
+                <p class="muted-text" style="font-size:0.78rem; margin-bottom:8px;">
+                  Add Google Authenticator, Authy, or 1Password 6-digit codes on login &amp; account switching.
+                </p>
+                <div style="display:flex; gap:8px;">
+                  <input type="password" id="auth-2fa-curpw" class="input" maxlength="64" placeholder="Verify current PIN / passphrase..." />
+                  <button type="button" class="btn btn-primary btn-xs" id="btn-auth-2fa-start">Generate Secret</button>
+                </div>
+                <div id="auth-2fa-setup-step" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span class="muted-text" style="font-size:0.75rem;">Base32 Secret Key (30s TOTP, SHA-1, 6 digits):</span>
+                    <span class="muted-text" style="font-size:0.72rem;" id="auth-2fa-epoch-secs">Window: 30s</span>
+                  </div>
+                  <div class="pw-strength-track" style="margin:4px 0 6px;"><div id="auth-2fa-epoch-fill" class="pw-strength-bar" style="width:100%; background:#00f3ff;"></div></div>
+                  <div style="display:flex; gap:6px; align-items:center; margin:6px 0; flex-wrap:wrap;">
+                    <code id="auth-2fa-secret-display" class="pro-recovery-code" style="font-size:0.82rem;">SECRET</code>
+                    <button type="button" class="btn btn-outline btn-xs" id="btn-copy-2fa-secret">Copy</button>
+                    <a id="auth-2fa-uri-link" class="btn btn-outline btn-xs" href="#">Open Authenticator</a>
+                  </div>
+                  <div style="display:flex; gap:8px; margin-top:6px;">
+                    <input type="text" id="auth-2fa-confirm-code" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Enter 6-digit code to activate..." />
+                    <button type="button" class="btn btn-primary btn-xs" id="btn-auth-2fa-confirm">✓ Activate 2FA</button>
+                  </div>
+                </div>
+              </div>
+              <div id="auth-2fa-on-box" class="hidden">
+                <p class="muted-text" style="font-size:0.78rem; margin-bottom:8px;">2FA Authenticator is active. Every login &amp; switch requires a live 6-digit code.</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input type="password" id="auth-2fa-disable-pw" class="input" maxlength="64" placeholder="Current PIN / passphrase" style="flex:1; min-width:120px;" />
+                  <input type="text" id="auth-2fa-disable-code" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit 2FA" style="width:115px;" />
+                  <button type="button" class="btn btn-outline btn-xs danger-text" id="btn-auth-2fa-disable">Disable 2FA</button>
+                </div>
+              </div>
+              <p id="auth-2fa-msg" class="muted-text hidden" style="font-size:0.78rem; margin-top:6px;"></p>
+            </div>
+
+            <div class="mobile-guide-box" style="margin-top:10px;">
+              <strong style="font-size:0.85rem;">🔑 One-Time Account Recovery Key</strong>
+              <p class="muted-text" style="font-size:0.76rem; margin:4px 0 8px;">Rotates a fresh backup key so you never lose access to your training history.</p>
+              <div style="display:flex; gap:8px;">
+                <input type="password" id="auth-rec-regen-pw" class="input" maxlength="64" placeholder="Current PIN / passphrase..." />
+                <button type="button" class="btn btn-outline btn-xs" id="btn-auth-rec-regen">↻ New Recovery Key</button>
+              </div>
+            </div>
+
+            <div class="mobile-guide-box" style="margin-top:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-size:0.85rem;">🔒 Rotate Credential &amp; Lock Policy</strong>
+                <select id="auth-change-mode-select" class="select select-compact" style="max-width:165px;">
+                  <option value="pin">Keep/Switch: Numeric PIN</option>
+                  <option value="passphrase">Upgrade: Pro Passphrase</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="password" id="auth-pin-current" class="input" maxlength="64" placeholder="Current secret..." />
+                <input type="password" id="auth-pin-new" class="input" maxlength="64" placeholder="New 4–12 PIN or 8+ Passphrase..." />
+                <button type="button" class="btn btn-outline btn-xs" id="btn-auth-change-pin">Update</button>
+              </div>
+              <p id="auth-change-pin-msg" class="muted-text hidden" style="font-size:0.78rem; margin:6px 0 0;"></p>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; padding-top:8px; border-top:1px solid var(--border-subtle);">
+                <label class="field-label" for="auth-autolock-select" style="margin:0;">Inactivity Privacy Lock</label>
+                <select id="auth-autolock-select" class="select select-compact" style="max-width:155px;">
+                  <option value="0">Off</option>
+                  <option value="3">After 3 mins</option>
+                  <option value="5">After 5 mins</option>
+                  <option value="15">After 15 mins</option>
+                  <option value="30">After 30 mins</option>
+                </select>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.78rem; cursor:pointer;">
+                <input type="checkbox" id="chk-auth-launch-gate" />
+                <span>Require Multi-User Sign-In Gate on startup (when signed out)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sub-panel 3: Active Sessions, Audit Log & Admin Desk -->
+          <div id="auth-sec-panel-sessions" class="hidden">
+            <div class="mobile-guide-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:0.86rem;">💻 Active Logged-In Sessions</strong>
+                <button type="button" class="btn btn-outline btn-xs danger-text" id="btn-auth-revoke-others">Revoke Other Devices</button>
+              </div>
+              <div id="auth-sessions-list" class="pro-audit-list">
+                <p class="muted-text" style="font-size:0.78rem;">Loading active sessions...</p>
+              </div>
+            </div>
+            <div id="auth-admin-desk" class="mobile-guide-box hidden" style="margin-top:10px;">
+              <strong style="font-size:0.86rem;">👑 Admin Multi-User Security Desk</strong>
+              <p class="muted-text" style="font-size:0.74rem; margin:2px 0 6px;">Inspect athlete protection status &amp; clear brute-force lockouts (zero access to private workout logs).</p>
+              <div id="auth-admin-users-list" class="pro-audit-list"></div>
+            </div>
+            <div class="mobile-guide-box" style="margin-top:10px;">
+              <strong style="font-size:0.86rem;">📜 Account Security Audit Feed</strong>
+              <div id="auth-audit-list" class="pro-audit-list" style="margin-top:6px;">
+                <p class="muted-text" style="font-size:0.78rem;">No recent events.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-auth">Close</button>
+        <button type="button" class="btn btn-outline btn-sm hidden" id="btn-auth-sync-now">↻ Sync User Data</button>
+        <button type="button" class="btn btn-outline btn-sm danger-text hidden" id="btn-auth-logout">Sign Out</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-auth-submit">Log In &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRO PRIVACY LOCK OVERLAY (Manual or Inactivity Auto-Lock) -->
+  <div id="auth-lock-overlay" class="pro-lock-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lock-overlay-title">
+    <div class="pro-lock-card">
+      <div class="pro-lock-shield">🔒</div>
+      <span class="modal-eyebrow">IRON PULSE PRO GUARD // SESSION LOCKED</span>
+      <h3 id="lock-overlay-title" style="margin:6px 0 4px;">Workspace Protected</h3>
+      <p class="muted-text" id="lock-user-subtitle" style="font-size:0.84rem; margin-bottom:14px;">Re-authenticate to unlock your isolated data.</p>
+      <div class="form-field">
+        <input type="password" id="lock-passcode-input" class="input" maxlength="64" placeholder="Enter your PIN or passphrase..." autocomplete="current-password" />
+      </div>
+      <div class="form-field hidden" id="lock-totp-wrap" style="margin-top:8px;">
+        <input type="text" id="lock-totp-input" class="input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit 2FA code" autocomplete="one-time-code" />
+      </div>
+      <p id="lock-error-msg" class="danger-text hidden" style="font-size:0.8rem; margin-top:6px;"></p>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-lock-switch-user" style="flex:1;">⇄ Switch / Sign Out</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-lock-unlock" style="flex:1;">🔓 Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Zero-Knowledge Vault Unlock -->
+  <div class="modal-backdrop hidden" id="modal-vault-unlock" role="dialog" aria-modal="true" aria-labelledby="vault-unlock-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">AES-256-GCM // ZERO-KNOWLEDGE VAULT</span>
+          <h3 id="vault-unlock-title">🔐 Unlock Encrypted Workout Data</h3>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          Your workout records are encrypted with <strong>AES-256-GCM</strong> (600,000-iteration PBKDF2). Enter your vault passphrase to decrypt locally in your browser.
+        </p>
+        <div class="form-field" style="margin-top:12px;">
+          <label class="field-label" for="vault-unlock-pass">Vault Passphrase</label>
+          <input type="password" id="vault-unlock-pass" class="input" placeholder="Enter your vault passphrase..." autocomplete="current-password" />
+        </div>
+        <p id="vault-unlock-error" class="danger-text hidden" style="font-size:0.8rem; margin-top:6px;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm danger-text" id="btn-vault-reset-local" title="Clear encrypted local vault if passphrase was forgotten">Clear Local Vault</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-unlock-vault">🔓 Decrypt &amp; Open</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Thumb Dock (<=820px screens) -->
+  <nav class="mobile-bottom-dock" id="mobile-bottom-dock" aria-label="Mobile quick navigation">
+    <button type="button" class="dock-btn active" data-dock-view="log"><span>🏋️</span><small>Log</small></button>
+    <button type="button" class="dock-btn" data-dock-view="plan"><span>📅</span><small>Plan</small></button>
+    <button type="button" class="dock-btn" data-dock-view="progress"><span>📈</span><small>Progress</small></button>
+    <button type="button" class="dock-btn" id="btn-dock-meals"><span>🥗</span><small>Meals</small></button>
+    <button type="button" class="dock-btn" id="btn-dock-auth"><span>👤</span><small>Account</small></button>
+  </nav>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script defer src="data.js"></script>
   <script defer src="pictorials.js"></script>
   <script defer src="charts.js"></script>
+  <script defer src="crypto-vault.js"></script>
+  <script defer src="mobile-db.js"></script>
   <script defer src="assistant.js"></script>
   <script defer src="app.js"></script>
 </body>

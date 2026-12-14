@@ -1292,9 +1292,56 @@
     };
   }
 
+  const FOOD_DATABASE = [
+    { id: 'chicken-breast', name: 'Chicken Breast (Cooked)', serving: '150g', kcal: 248, protein: 46, carbs: 0, fats: 5 },
+    { id: 'whey-scoop', name: 'Whey Protein Isolate', serving: '1 scoop (32g)', kcal: 125, protein: 25, carbs: 3, fats: 1.5 },
+    { id: 'whole-eggs', name: 'Whole Boiled Eggs', serving: '3 large', kcal: 234, protein: 19, carbs: 2, fats: 16 },
+    { id: 'egg-whites', name: 'Egg Whites', serving: '6 whites', kcal: 102, protein: 22, carbs: 1, fats: 0 },
+    { id: 'paneer-lowfat', name: 'Low-Fat Paneer (Cottage Cheese)', serving: '150g', kcal: 265, protein: 28, carbs: 5, fats: 14 },
+    { id: 'soya-chunks', name: 'Soya Chunks (Boiled)', serving: '50g dry', kcal: 172, protein: 26, carbs: 16, fats: 0.3 },
+    { id: 'greek-yogurt', name: 'Greek Yogurt / Hung Curd', serving: '200g', kcal: 145, protein: 20, carbs: 8, fats: 3 },
+    { id: 'tofu-firm', name: 'Firm Tofu Stir-Fry', serving: '150g', kcal: 185, protein: 20, carbs: 4, fats: 10 },
+    { id: 'fish-grilled', name: 'Grilled Fish / Salmon', serving: '150g', kcal: 240, protein: 32, carbs: 0, fats: 11 },
+    { id: 'dal-bowl', name: 'Moong / Toor Dal Bowl', serving: '1 bowl (220g)', kcal: 210, protein: 14, carbs: 34, fats: 2 },
+    { id: 'chana-boiled', name: 'Boiled Chickpeas (Chana)', serving: '150g', kcal: 246, protein: 13, carbs: 41, fats: 4 },
+    { id: 'sprouts-bowl', name: 'Moong Sprouts Salad', serving: '200g', kcal: 160, protein: 12, carbs: 26, fats: 1.5 },
+    { id: 'besan-chilla', name: 'Besan Protein Chilla', serving: '2 pancakes', kcal: 260, protein: 14, carbs: 34, fats: 7 },
+    { id: 'milk-lowfat', name: 'Low-Fat Milk (Toned)', serving: '300ml', kcal: 120, protein: 10, carbs: 15, fats: 2 },
+    { id: 'white-rice', name: 'Steamed Rice (Cooked)', serving: '200g', kcal: 260, protein: 5, carbs: 56, fats: 0.5 },
+    { id: 'wheat-roti', name: 'Whole Wheat Roti / Chapati', serving: '2 medium', kcal: 210, protein: 7, carbs: 42, fats: 2 },
+    { id: 'rolled-oats', name: 'Rolled Oats', serving: '60g dry', kcal: 230, protein: 8, carbs: 40, fats: 4 },
+    { id: 'sweet-potato', name: 'Boiled Sweet Potato', serving: '200g', kcal: 180, protein: 4, carbs: 41, fats: 0.2 },
+    { id: 'banana-large', name: 'Ripe Banana', serving: '1 large (120g)', kcal: 108, protein: 1.3, carbs: 27, fats: 0.4 },
+    { id: 'apple-med', name: 'Fresh Apple', serving: '1 medium (180g)', kcal: 95, protein: 0.5, carbs: 25, fats: 0.3 },
+    { id: 'peanut-butter', name: 'Natural Peanut Butter', serving: '2 tbsp (32g)', kcal: 190, protein: 8, carbs: 7, fats: 16 },
+    { id: 'almonds-pack', name: 'Roasted Almonds & Walnuts', serving: '28g', kcal: 168, protein: 6, carbs: 6, fats: 14 },
+    { id: 'chicken-rice-bowl', name: 'Chicken & Rice Meal Prep Bowl', serving: '1 full bowl', kcal: 520, protein: 45, carbs: 58, fats: 9 },
+    { id: 'masala-oats-eggs', name: 'Oats + Egg Whites Power Bowl', serving: '1 full bowl', kcal: 332, protein: 30, carbs: 41, fats: 4 },
+  ];
+
+  // Bodyweight multiplier ratios [Novice, Intermediate, Advanced, Elite]
+  const STRENGTH_STANDARDS = {
+    male: [
+      { id: 'bench-press', name: 'Barbell Bench Press', ratios: [0.65, 1.0, 1.35, 1.75] },
+      { id: 'back-squat', name: 'Barbell Back Squat', ratios: [0.9, 1.35, 1.8, 2.25] },
+      { id: 'romanian-deadlift', name: 'Romanian Deadlift', ratios: [1.0, 1.5, 2.0, 2.5] },
+      { id: 'barbell-row', name: 'Bent-Over Barbell Row', ratios: [0.6, 0.9, 1.2, 1.5] },
+      { id: 'ohp-db', name: 'Overhead Shoulder Press', ratios: [0.45, 0.7, 0.95, 1.2] },
+    ],
+    female: [
+      { id: 'bench-press', name: 'Barbell Bench Press', ratios: [0.4, 0.65, 0.9, 1.15] },
+      { id: 'back-squat', name: 'Barbell Back Squat', ratios: [0.65, 1.0, 1.35, 1.75] },
+      { id: 'romanian-deadlift', name: 'Romanian Deadlift', ratios: [0.75, 1.15, 1.55, 1.95] },
+      { id: 'barbell-row', name: 'Bent-Over Barbell Row', ratios: [0.45, 0.7, 0.95, 1.2] },
+      { id: 'ohp-db', name: 'Overhead Shoulder Press', ratios: [0.3, 0.48, 0.68, 0.88] },
+    ],
+  };
+
   global.GymData = {
     CATEGORIES,
     EXERCISE_CATALOG,
+    FOOD_DATABASE,
+    STRENGTH_STANDARDS,
     DEFAULT_PLAN,
     DEFAULT_PROFILE,
     toISODate,

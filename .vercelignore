@@ -1,0 +1,12 @@
+.git/
+__pycache__/
+*.pyc
+backups/
+docs/
+tests/
+ironpulse.db
+ironpulse.db-wal
+ironpulse.db-shm
+gym-records.json
+gym-records.json.tmp
+.vercel/

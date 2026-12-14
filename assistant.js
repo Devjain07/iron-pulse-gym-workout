@@ -55,6 +55,20 @@
     return score;
   }
 
+  function calculate1RM(weight, reps, model) {
+    const w = Math.max(0, Number(weight) || 0);
+    const r = Math.min(20, Math.max(1, Math.round(Number(reps) || 1)));
+    if (w <= 0) return 0;
+    if (r === 1) return Math.round(w * 10) / 10;
+    if (model === 'brzycki') {
+      return Math.round((w * (36 / Math.max(1, 37 - r))) * 10) / 10;
+    }
+    if (model === 'lombardi') {
+      return Math.round((w * Math.pow(r, 0.1)) * 10) / 10;
+    }
+    return Math.round((w * (1 + r / 30)) * 10) / 10;
+  }
+
   function computePlateLoad(targetWeight, unit) {
     const isLbs = unit === 'lbs';
     const barWeight = isLbs ? 45 : 20;
@@ -245,18 +259,19 @@
       );
     }
 
-    if (/\b(1rm|one rep max|max lift|epley)\b/.test(q)) {
+    if (/\b(1rm|one rep max|max lift|epley|brzycki|lombardi)\b/.test(q)) {
       const nums = [...q.matchAll(/(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
       const w = nums.length >= 2 ? nums[1] || nums[0] : nums[0] || 60;
-      // Handle "1rm 80 kg 6 reps" (first number 1 comes from "1rm")
       const cleanNums = q.replace(/\b1rm\b/g, '').match(/\d+(?:\.\d+)?/g)?.map(Number) || [];
       const liftW = cleanNums[0] || w;
       const reps = Math.min(20, Math.max(1, Math.round(cleanNums[1] || 5)));
-      const est1RM = reps === 1 ? liftW : Math.round(liftW * (1 + reps / 30) * 10) / 10;
+      const ormModel = state.settings?.ormFormula || 'epley';
+      const est1RM = calculate1RM(liftW, reps, ormModel);
+      const modelLabel = ormModel === 'brzycki' ? 'Brzycki' : ormModel === 'lombardi' ? 'Lombardi' : 'Epley';
       const work80 = Math.round(est1RM * 0.8 * 2) / 2;
       const work70 = Math.round(est1RM * 0.7 * 2) / 2;
       return (
-        `📈 **1-Rep Max (1RM) Estimate (Epley Formula):**\n` +
+        `📈 **1-Rep Max (1RM) Estimate (${modelLabel} Model):**\n` +
         `• Based on **${liftW} ${unit} × ${reps} reps**, your estimated **1RM is ${est1RM} ${unit}**.\n` +
         `• **Strength Zone (~80%):** ~${work80} ${unit} for 5–6 reps\n` +
         `• **Hypertrophy Zone (~70%):** ~${work70} ${unit} for 10–12 reps`
@@ -360,8 +375,15 @@
     }
 
     // 6. Helpful Conversational Fallback
+    const persona = state.settings?.coachPersona || 'friendly';
+    const personaIntro =
+      persona === 'pro'
+        ? `📊 **Aria — Pro Strength Analyst Mode:** Ready for telemetry, plate loading, and ${state.settings?.ormFormula || 'epley'} 1RM analysis.`
+        : persona === 'clinical'
+          ? `🩺 **Aria — Concise Wellness Mode:** Ask direct biomechanics, joint safety, or nutrition questions.`
+          : `👋 **Hi! I’m Aria — your Iron Pulse Gym Workout AI Coach.**`;
     return (
-      `👋 **Hi! I’m Aria — your Iron Pulse Gym Workout AI Coach.**\n` +
+      `${personaIntro}\n` +
       `You can type or tap **🎙️ Speak** to ask me anything, such as:\n` +
       `• *"How do I perform Barbell Bench Press step by step?"*\n` +
       `• *"Plates for 80 kg"* or *"1RM for 70 kg 6 reps"*\n` +
@@ -433,6 +455,7 @@
         window.speechSynthesis.cancel();
       }
       document.getElementById('btn-assistant-stop-voice')?.classList.add('hidden');
+      document.querySelector('.assistant-avatar')?.classList.remove('speaking');
     }
 
     function speakText(text) {
@@ -452,17 +475,21 @@
 
       const stopBtn = document.getElementById('btn-assistant-stop-voice');
       stopBtn?.classList.remove('hidden');
+      document.querySelector('.assistant-avatar')?.classList.add('speaking');
 
       let idx = 0;
       function speakNext() {
         if (speechCancelled || idx >= sentences.length) {
           stopBtn?.classList.add('hidden');
+          document.querySelector('.assistant-avatar')?.classList.remove('speaking');
           return;
         }
         const utter = new SpeechSynthesisUtterance(sentences[idx]);
         idx += 1;
-        utter.rate = 0.96;
-        utter.pitch = 1.07;
+        const rateVal = Number(ctx.state?.settings?.voiceRate);
+        const pitchVal = Number(ctx.state?.settings?.voicePitch);
+        utter.rate = Number.isFinite(rateVal) ? Math.min(1.3, Math.max(0.75, rateVal)) : 0.96;
+        utter.pitch = Number.isFinite(pitchVal) ? Math.min(1.25, Math.max(0.85, pitchVal)) : 1.07;
         utter.volume = 1.0;
         if (preferred) {
           utter.voice = preferred;
@@ -473,7 +500,10 @@
             speakNext();
           }
         };
-        utter.onerror = () => stopBtn?.classList.add('hidden');
+        utter.onerror = () => {
+          stopBtn?.classList.add('hidden');
+          document.querySelector('.assistant-avatar')?.classList.remove('speaking');
+        };
         window.speechSynthesis.speak(utter);
       }
       speakNext();
@@ -658,11 +688,12 @@
       }
     }
 
-    return { bind, toggleDrawer, sendUserMessage, computePlateLoad };
+    return { bind, toggleDrawer, sendUserMessage, computePlateLoad, calculate1RM, speakText };
   }
 
   global.GymAssistant = {
     createAssistantController,
     computePlateLoad,
+    calculate1RM,
   };
 })(window);

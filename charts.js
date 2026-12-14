@@ -9,10 +9,11 @@
       .replace(/"/g, '&quot;');
   }
 
-  function renderWeightChart(container, points, goalWeight, unitLabel) {
+  function renderLineTrendChart(container, points, opts) {
     if (!container) return;
+    const o = opts || {};
     if (!points || points.length === 0) {
-      container.innerHTML = `<div class="chart-empty">Log your daily bodyweight to track your fat-loss &amp; weight trend here.</div>`;
+      container.innerHTML = `<div class="chart-empty">${escapeXml(o.emptyMessage || 'No records yet.')}</div>`;
       return;
     }
 
@@ -23,7 +24,7 @@
     const innerH = height - pad.top - pad.bottom;
 
     const values = points.map((p) => p.value);
-    if (goalWeight && goalWeight > 0) values.push(goalWeight);
+    if (o.goalValue && o.goalValue > 0) values.push(o.goalValue);
     let minVal = Math.min(...values);
     let maxVal = Math.max(...values);
     if (maxVal - minVal < 2) {
@@ -42,7 +43,6 @@
     const yFor = (val) =>
       pad.top + innerH - ((val - minVal) / (maxVal - minVal || 1)) * innerH;
 
-    // Horizontal grid lines (4 steps)
     let gridSvg = '';
     const ticks = 4;
     for (let t = 0; t <= ticks; t++) {
@@ -54,13 +54,12 @@
       `;
     }
 
-    // Goal weight dashed line
     let goalSvg = '';
-    if (goalWeight && goalWeight > 0) {
-      const gy = yFor(goalWeight);
+    if (o.goalValue && o.goalValue > 0) {
+      const gy = yFor(o.goalValue);
       goalSvg = `
         <line x1="${pad.left}" y1="${gy.toFixed(1)}" x2="${width - pad.right}" y2="${gy.toFixed(1)}" class="chart-goal-line" />
-        <text x="${width - pad.right}" y="${(gy - 6).toFixed(1)}" text-anchor="end" class="chart-goal-label">Goal: ${goalWeight} ${escapeXml(unitLabel)}</text>
+        <text x="${width - pad.right}" y="${(gy - 6).toFixed(1)}" text-anchor="end" class="chart-goal-label">${escapeXml(o.goalLabel || `Goal: ${o.goalValue} ${o.unitLabel || ''}`)}</text>
       `;
     }
 
@@ -80,8 +79,8 @@
         const shortDate = c.date.slice(5);
         return `
           <g class="chart-point">
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" class="chart-dot" />
-            <title>${escapeXml(c.date)}: ${c.value} ${escapeXml(unitLabel)}</title>
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" class="chart-dot" style="${o.strokeColor ? `stroke:${o.strokeColor};` : ''}" />
+            <title>${escapeXml(c.date)}: ${c.value} ${escapeXml(o.unitLabel || '')}</title>
             ${
               showX
                 ? `<text x="${c.x.toFixed(1)}" y="${height - 10}" text-anchor="middle" class="chart-axis-text">${escapeXml(shortDate)}</text>`
@@ -92,18 +91,115 @@
       })
       .join('');
 
+    const gradId = o.gradId || 'lineAreaGrad';
+    const strokeCol = o.strokeColor || 'var(--accent)';
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="svg-chart" role="img" aria-label="Bodyweight trend chart">
+      <svg viewBox="0 0 ${width} ${height}" class="svg-chart" role="img" aria-label="${escapeXml(o.ariaLabel || 'Trend chart')}">
         <defs>
-          <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.01" />
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${gridSvg}
         ${goalSvg}
-        ${areaPath ? `<path d="${areaPath}" fill="url(#weightAreaGrad)" />` : ''}
-        ${coords.length > 1 ? `<path d="${linePath}" class="anim-line-draw" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${areaPath ? `<path d="${areaPath}" fill="url(#${gradId})" />` : ''}
+        ${coords.length > 1 ? `<path d="${linePath}" class="anim-line-draw" fill="none" stroke="${strokeCol}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+        ${dotsSvg}
+      </svg>
+    `;
+  }
+
+  function renderWeightChart(container, points, goalWeight, unitLabel) {
+    renderLineTrendChart(container, points, {
+      goalValue: goalWeight,
+      goalLabel: goalWeight ? `Goal: ${goalWeight} ${unitLabel}` : '',
+      unitLabel,
+      emptyMessage: 'Log your daily bodyweight to track your fat-loss & weight trend here.',
+      strokeColor: 'var(--accent)',
+      gradId: 'weightAreaGrad',
+      ariaLabel: 'Bodyweight trend chart',
+    });
+  }
+
+  function renderOrmLineChart(container, points, unitLabel) {
+    renderLineTrendChart(container, points, {
+      unitLabel,
+      emptyMessage: 'Complete strength sets to plot your Estimated 1-Rep Max strength progression.',
+      strokeColor: 'var(--accent-2)',
+      gradId: 'ormAreaGrad',
+      ariaLabel: 'Estimated 1RM strength progression chart',
+    });
+  }
+
+  function renderMuscleRadarChart(container, axes) {
+    if (!container) return;
+    if (!Array.isArray(axes) || axes.length < 3) {
+      container.innerHTML = `<div class="chart-empty">Complete sets to render your Muscle Symmetry Radar.</div>`;
+      return;
+    }
+
+    const cx = 190;
+    const cy = 122;
+    const radius = 82;
+    const n = axes.length;
+    const angleFor = (idx) => -Math.PI / 2 + (idx * 2 * Math.PI) / n;
+
+    let ringsSvg = '';
+    [0.33, 0.66, 1.0].forEach((scale) => {
+      const pts = axes
+        .map((_, idx) => {
+          const a = angleFor(idx);
+          const x = cx + Math.cos(a) * radius * scale;
+          const y = cy + Math.sin(a) * radius * scale;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(' ');
+      ringsSvg += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1" />`;
+    });
+
+    let axisLinesSvg = '';
+    const dataCoords = [];
+    axes.forEach((ax, idx) => {
+      const a = angleFor(idx);
+      const ux = Math.cos(a);
+      const uy = Math.sin(a);
+      const xEnd = cx + ux * radius;
+      const yEnd = cy + uy * radius;
+      axisLinesSvg += `<line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-width="1" />`;
+
+      const lblR = radius + 22;
+      const lx = cx + ux * lblR;
+      const ly = cy + uy * lblR + 3;
+      const anchor = Math.abs(ux) < 0.25 ? 'middle' : ux > 0 ? 'start' : 'end';
+      axisLinesSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" class="chart-axis-text" style="font-size:10px; font-weight:700;">${escapeXml(ax.label)} (${ax.value})</text>`;
+
+      const ratio = Math.min(1.15, Math.max(0.08, (Number(ax.value) || 0) / Math.max(1, Number(ax.target) || 12)));
+      dataCoords.push({
+        x: cx + ux * radius * ratio,
+        y: cy + uy * radius * ratio,
+        label: ax.label,
+        value: ax.value,
+        target: ax.target,
+      });
+    });
+
+    const polyPts = dataCoords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const dotsSvg = dataCoords
+      .map(
+        (c) => `
+      <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="var(--accent)" stroke="var(--bg-card)" stroke-width="2">
+        <title>${escapeXml(c.label)}: ${c.value} / ${c.target} sets (14d)</title>
+      </circle>
+    `
+      )
+      .join('');
+
+    container.innerHTML = `
+      <svg viewBox="0 0 380 245" class="svg-chart" role="img" aria-label="6-axis muscle symmetry radar chart">
+        ${ringsSvg}
+        ${axisLinesSvg}
+        <polygon points="${polyPts}" fill="rgba(0, 212, 255, 0.22)" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" />
         ${dotsSvg}
       </svg>
     `;
@@ -385,7 +481,10 @@
   }
 
   global.GymCharts = {
+    renderLineTrendChart,
     renderWeightChart,
+    renderOrmLineChart,
+    renderMuscleRadarChart,
     renderBarChart,
     computeDailyProgressScore,
     drawDailyProgressReportGraph,

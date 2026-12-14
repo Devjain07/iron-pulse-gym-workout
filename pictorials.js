@@ -71,40 +71,40 @@
           <!-- Cardio Halo -->
           ${
             isCardio
-              ? `<circle cx="90" cy="70" r="56" class="cardio-halo-ring" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.72" />`
-              : ''
+              ? `<circle cx="90" cy="70" r="56" data-anatomy-cat="cardio" class="cardio-halo-ring" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.72" />`
+              : `<circle cx="90" cy="70" r="56" data-anatomy-cat="cardio" fill="none" stroke="rgba(239,68,68,0.18)" stroke-width="1.2" stroke-dasharray="4 6" />`
           }
           <!-- Head & Neck -->
           <circle cx="90" cy="24" r="13" class="body-base" />
           <rect x="84" y="37" width="12" height="8" rx="3" class="body-base" />
 
           <!-- Shoulders & Arms (Upper Body) -->
-          <path d="M52 50 Q42 54 40 72 L35 110 Q34 115 40 116 L47 114 L54 78" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
-          <path d="M128 50 Q138 54 140 72 L145 110 Q146 115 140 116 L133 114 L126 78" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
-          <path d="M54 47 Q90 41 126 47 L122 57 L58 57 Z" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
+          <path d="M52 50 Q42 54 40 72 L35 110 Q34 115 40 116 L47 114 L54 78" data-anatomy-cat="upper" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
+          <path d="M128 50 Q138 54 140 72 L145 110 Q146 115 140 116 L133 114 L126 78" data-anatomy-cat="upper" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
+          <path d="M54 47 Q90 41 126 47 L122 57 L58 57 Z" data-anatomy-cat="upper" class="muscle-zone ${isUpper ? 'active-upper' : ''}" />
 
           <!-- Chest -->
-          <path d="M58 58 L89 58 L89 80 Q70 83 58 75 Z" class="muscle-zone ${isChest ? 'active-chest' : ''}" />
-          <path d="M91 58 L122 58 L122 75 Q110 83 91 80 Z" class="muscle-zone ${isChest ? 'active-chest' : ''}" />
+          <path d="M58 58 L89 58 L89 80 Q70 83 58 75 Z" data-anatomy-cat="chest" class="muscle-zone ${isChest ? 'active-chest' : ''}" />
+          <path d="M91 58 L122 58 L122 75 Q110 83 91 80 Z" data-anatomy-cat="chest" class="muscle-zone ${isChest ? 'active-chest' : ''}" />
 
           <!-- Abs & Core -->
-          <rect x="69" y="83" width="19" height="12" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
-          <rect x="92" y="83" width="19" height="12" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
-          <rect x="70" y="97" width="18" height="11" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
-          <rect x="92" y="97" width="18" height="11" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
-          <rect x="72" y="110" width="16" height="11" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
-          <rect x="92" y="110" width="16" height="11" rx="3" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="69" y="83" width="19" height="12" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="92" y="83" width="19" height="12" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="70" y="97" width="18" height="11" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="92" y="97" width="18" height="11" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="72" y="110" width="16" height="11" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
+          <rect x="92" y="110" width="16" height="11" rx="3" data-anatomy-cat="abs" class="muscle-zone ${isAbs ? 'active-abs' : ''}" />
 
           <!-- Hips / Glutes / Lower Body -->
-          <path d="M62 124 L118 124 L122 140 L92 142 L88 142 L58 140 Z" class="muscle-zone ${isLower ? 'active-lower' : ''}" />
+          <path d="M62 124 L118 124 L122 140 L92 142 L88 142 L58 140 Z" data-anatomy-cat="lower" class="muscle-zone ${isLower ? 'active-lower' : ''}" />
 
           <!-- Quads & Legs -->
-          <path d="M59 143 L87 144 L83 180 L64 180 Z" class="muscle-zone ${isLegs ? 'active-legs' : ''}" />
-          <path d="M93 144 L121 143 L116 180 L97 180 Z" class="muscle-zone ${isLegs ? 'active-legs' : ''}" />
+          <path d="M59 143 L87 144 L83 180 L64 180 Z" data-anatomy-cat="legs" class="muscle-zone ${isLegs ? 'active-legs' : ''}" />
+          <path d="M93 144 L121 143 L116 180 L97 180 Z" data-anatomy-cat="legs" class="muscle-zone ${isLegs ? 'active-legs' : ''}" />
 
           <!-- Calves (Legs + Lower) -->
-          <path d="M65 184 L82 184 L79 212 L68 212 Z" class="muscle-zone ${isLegs || isLower ? 'active-legs' : ''}" />
-          <path d="M98 184 L115 184 L112 212 L101 212 Z" class="muscle-zone ${isLegs || isLower ? 'active-legs' : ''}" />
+          <path d="M65 184 L82 184 L79 212 L68 212 Z" data-anatomy-cat="legs" class="muscle-zone ${isLegs || isLower ? 'active-legs' : ''}" />
+          <path d="M98 184 L115 184 L112 212 L101 212 Z" data-anatomy-cat="legs" class="muscle-zone ${isLegs || isLower ? 'active-legs' : ''}" />
         </svg>
         <div class="muscle-map-legend">
           ${isChest ? '<span class="cat-badge cat-chest">Chest</span>' : ''}
@@ -130,7 +130,9 @@
     let width = 0;
     let height = 0;
     let nodes = [];
+    let stars = [];
     let sparks = [];
+    let gyroAngle = 0;
     const mouse = { x: -9999, y: -9999 };
 
     function resize() {
@@ -141,6 +143,16 @@
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      const starCount = width < 700 ? 45 : 95;
+      stars = Array.from({ length: starCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.15 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025,
+        hue: i % 4 === 0 ? '188, 19, 254' : '0, 243, 255',
+      }));
+
       const count = width < 700 ? 28 : 56;
       nodes = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * width,
@@ -148,7 +160,7 @@
         vx: (Math.random() - 0.5) * 0.38,
         vy: (Math.random() - 0.5) * 0.38,
         r: Math.random() * 1.8 + 1,
-        hue: i % 3 === 0 ? '139, 92, 246' : '0, 240, 255',
+        hue: i % 5 === 0 ? '255, 0, 127' : i % 2 === 0 ? '188, 19, 254' : '0, 243, 255',
       }));
     }
 
@@ -162,6 +174,43 @@
 
     function tick() {
       ctx.clearRect(0, 0, width, height);
+      gyroAngle += 0.0022;
+      const px = mouse.x > 0 ? ((mouse.x / Math.max(1, width)) - 0.5) * 18 : 0;
+      const py = mouse.y > 0 ? ((mouse.y / Math.max(1, height)) - 0.5) * 14 : 0;
+
+      // Subtle cosmic starfield
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        st.phase += st.speed;
+        const alpha = 0.16 + Math.abs(Math.sin(st.phase)) * 0.44;
+        ctx.beginPath();
+        ctx.arc(st.x + px * 0.25, st.y + py * 0.25, st.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${st.hue}, ${alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+
+      // Rotating holographic gyro portal in cosmic backdrop
+      const gx = width * 0.82 + px * 0.9;
+      const gy = height * 0.24 + py * 0.9;
+      const baseR = Math.min(width, height) * 0.24;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(gyroAngle);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+      ctx.setLineDash([12, 16, 4, 14]);
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.11)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.rotate(-gyroAngle * 1.7);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
+      ctx.setLineDash([6, 12]);
+      ctx.strokeStyle = 'rgba(188, 19, 254, 0.12)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
       const maxDist = width < 700 ? 110 : 145;
 
       for (let i = 0; i < nodes.length; i++) {
@@ -186,7 +235,7 @@
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(0, 243, 255, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -200,7 +249,7 @@
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = `rgba(139, 92, 246, ${alpha.toFixed(3)})`;
+          ctx.strokeStyle = `rgba(188, 19, 254, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -230,7 +279,7 @@
     return function burst() {
       const cx = width * 0.5;
       const cy = height * 0.32;
-      const palette = ['0, 240, 255', '139, 92, 246', '16, 185, 129', '245, 197, 66'];
+      const palette = ['0, 243, 255', '188, 19, 254', '255, 0, 127', '16, 185, 129'];
       for (let i = 0; i < 42; i++) {
         const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
         const speed = 2.4 + Math.random() * 4.5;
